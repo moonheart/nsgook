@@ -57,3 +57,33 @@ func TestResizeNewAndNineZones(t *testing.T) {
 		t.Fatalf("bottom-right zone should preserve bottom-right corner: %+v", br)
 	}
 }
+
+func TestNewWindowAndCentringOnChosenDisplay(t *testing.T) {
+	displays := []core.DisplayInfo{
+		{
+			ID:           "main",
+			Main:         true,
+			Frame:        core.Bounds{Size: core.Size{Width: 1920, Height: 1080}},
+			VisibleFrame: core.Bounds{Size: core.Size{Width: 1920, Height: 1040}},
+		},
+		{
+			ID:           "second",
+			Frame:        core.Bounds{Origin: core.Point{X: 1920}, Size: core.Size{Width: 1920, Height: 1080}},
+			VisibleFrame: core.Bounds{Origin: core.Point{X: 1920}, Size: core.Size{Width: 1920, Height: 1040}},
+		},
+	}
+	second := displays[1]
+
+	f := ResizeAndCentreNewWindowOnDisplay(core.Size{Width: 800, Height: 600}, second, displays)
+	if math.Abs(float64(f.X-2480)) > 1 || math.Abs(float64(f.Y-220)) > 1 {
+		t.Fatalf("expected the new window centered on the second display, got %+v", f)
+	}
+
+	moved := CentreFrameOnDisplay(desktop.WindowFrame{X: 100, Y: 100, Width: 600, Height: 400}, second, displays)
+	if math.Abs(float64(moved.X-2580)) > 1 || math.Abs(float64(moved.Y-320)) > 1 {
+		t.Fatalf("expected the window centered on the second display, got %+v", moved)
+	}
+	if moved.Width != 600 || moved.Height != 400 {
+		t.Fatalf("expected the window's size kept, got %+v", moved)
+	}
+}

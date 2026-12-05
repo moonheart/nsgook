@@ -64,6 +64,10 @@ type Controller struct {
 
 	freeMu    sync.Mutex
 	freeTimer *time.Timer
+
+	cursorMu sync.Mutex
+	cursorAt core.Point
+	cursorOK bool
 }
 
 // Start initializes NSGook on the NSGo engine root scope and returns its Controller.
@@ -107,6 +111,7 @@ func Start(app *core.Scope, opts AppOptions) *Controller {
 	})
 
 	desktop.SetShutdownMode(app, desktop.ShutdownOnExplicit)
+	c.watchCursor()
 
 	// Keep theme appearance and locale synchronized with config reactively.
 	app.Effect(func() {
@@ -328,6 +333,15 @@ func (c *Controller) Preview(path string, opts PreviewOptions) *ViewerSession {
 		s.topmostSig.Set(c.cfg.Get().Topmost || opts.Topmost)
 		s.Load(clean, opts.ForcePluginID)
 		c.showWindow(s)
+		if d, ok := c.cursorDisplay(c.app.Env().Displays()); ok {
+			s.scope.Post(func() {
+				if s.IsClosed() || s.scope == nil || s.scope.Disposed() {
+					return
+				}
+				cur := desktop.Frame(s.scope)
+				desktop.SetWindowFrame(s.scope, CentreFrameOnDisplay(cur, d, c.app.Env().Displays()))
+			})
+		}
 		c.focusMon.Start(clean, func(next string) {
 			c.app.Post(func() {
 				if c.active == s && !s.IsClosed() && next != s.Path() {
@@ -509,7 +523,8 @@ func (c *Controller) openSessionWindow(initialPath string, opts PreviewOptions) 
 
 		sess = NewViewerSession(c, c.app, initialPath, opts)
 		displays := c.app.Env().Displays()
-		initFrame := ResizeAndCentreNewWindow(sess.ctx.PreferredSize, displays)
+		d := c.displayUnderCursor(displays)
+		initFrame := ResizeAndCentreNewWindowOnDisplay(sess.ctx.PreferredSize, d, displays)
 
 		title := sess.ctx.Title.GetUntracked()
 		if title == "" {
@@ -556,8 +571,46 @@ func (c *Controller) openSessionWindow(initialPath string, opts PreviewOptions) 
 			sess.win = w
 		})
 		c.showWindow(sess)
+		sess.scope.Post(func() {
+			if sess.IsClosed() || sess.scope == nil || sess.scope.Disposed() {
+				return
+			}
+			desktop.SetWindowFrame(sess.scope, initFrame)
+		})
 	})
 	return sess
+}
+
+// watchCursor keeps a recent pointer position for placing a new preview
+// on the display the user is looking at.
+func (c *Controller) watchCursor() {
+	desktop.CursorPoint(c.app, func(p core.Point, ok bool) {
+		if ok {
+			c.cursorMu.Lock()
+			c.cursorAt, c.cursorOK = p, true
+			c.cursorMu.Unlock()
+		}
+		if !c.shuttingDown {
+			c.app.AfterFunc(time.Second, c.watchCursor)
+		}
+	})
+}
+
+func (c *Controller) cursorDisplay(displays []core.DisplayInfo) (core.DisplayInfo, bool) {
+	c.cursorMu.Lock()
+	p, ok := c.cursorAt, c.cursorOK
+	c.cursorMu.Unlock()
+	if !ok {
+		return core.DisplayInfo{}, false
+	}
+	return PickDisplay(displays, desktop.WindowFrame{X: p.X, Y: p.Y, Width: 1, Height: 1}), true
+}
+
+func (c *Controller) displayUnderCursor(displays []core.DisplayInfo) core.DisplayInfo {
+	if d, ok := c.cursorDisplay(displays); ok {
+		return d
+	}
+	return PickDisplay(displays, desktop.WindowFrame{})
 }
 
 func windowMaterialForConfig(cfg config.Config) desktop.WindowMaterial {

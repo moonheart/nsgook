@@ -65,11 +65,35 @@ func clampPreferredSize(preferred core.Size, vis core.Bounds) (core.Points, core
 	return w, h
 }
 
-// ResizeAndCentreNewWindow computes a centered initial WindowFrame within the main/active display's VisibleFrame.
+// ResizeAndCentreNewWindow computes a centered initial WindowFrame within the main display's VisibleFrame.
 func ResizeAndCentreNewWindow(preferred core.Size, displays []core.DisplayInfo) desktop.WindowFrame {
-	d := PickDisplay(displays, desktop.WindowFrame{})
+	return ResizeAndCentreNewWindowOnDisplay(preferred, PickDisplay(displays, desktop.WindowFrame{}), displays)
+}
+
+// ResizeAndCentreNewWindowOnDisplay computes a centered initial WindowFrame
+// within d's VisibleFrame.
+func ResizeAndCentreNewWindowOnDisplay(preferred core.Size, d core.DisplayInfo, displays []core.DisplayInfo) desktop.WindowFrame {
 	vis := usableBounds(d)
 	w, h := clampPreferredSize(preferred, vis)
+	frame := desktop.WindowFrame{
+		X:      vis.Origin.X + (vis.Size.Width-w)/2,
+		Y:      vis.Origin.Y + (vis.Size.Height-h)/2,
+		Move:   true,
+		Width:  w,
+		Height: h,
+	}
+	return frame.OnScreen(visibleScreenList(displays))
+}
+
+// CentreFrameOnDisplay moves current, keeping its size, to the middle of d's
+// VisibleFrame.
+func CentreFrameOnDisplay(current desktop.WindowFrame, d core.DisplayInfo, displays []core.DisplayInfo) desktop.WindowFrame {
+	vis := usableBounds(d)
+	if current.Width <= 0 || current.Height <= 0 || vis.Size.Width <= 0 || vis.Size.Height <= 0 {
+		return current
+	}
+	w := min(current.Width, vis.Size.Width)
+	h := min(current.Height, vis.Size.Height)
 	frame := desktop.WindowFrame{
 		X:      vis.Origin.X + (vis.Size.Width-w)/2,
 		Y:      vis.Origin.Y + (vis.Size.Height-h)/2,
