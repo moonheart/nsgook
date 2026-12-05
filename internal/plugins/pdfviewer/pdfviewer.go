@@ -181,7 +181,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			Source:    core.WebSrc(pdfURL),
 			Incognito: true,
 			PinchZoom: true,
-			Style:     core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+			Style:     core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 		},
 	)
 }
@@ -200,7 +200,7 @@ func renderMetadataFallback(cx *core.Scope, path string, meta PDFMeta, colors ui
 		rows = append(rows, pluginui.KV{Key: tr.PdfAuthor(), Value: meta.Author})
 	}
 	return core.Scroll{
-		Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinHeight: core.Pt(0)},
+		Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinHeight: core.Pt(0)},
 		Children: []core.Node{
 			core.View{
 				Style: core.Style{Padding: core.All(24), Gap: 16},

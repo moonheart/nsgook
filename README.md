@@ -67,7 +67,7 @@
 
 ### Prerequisites
 
-- **Go**: matches `go.mod` (`go 1.27.3+`)
+- **Go**: matches `go.mod` (`go 1.27.4+`)
 - **OS**: Windows x64 for running/building the native desktop app (`go tool nsgo test ./...` also runs headless tests)
 
 ### Common Commands

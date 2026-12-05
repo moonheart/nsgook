@@ -223,7 +223,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					Gap:        10,
 					Padding:    core.Symmetric(6, 12),
 					Borders:    core.Edges{Bottom: 1},
-					FlexShrink: 0,
+					FlexShrink: core.NoShrink,
 				},
 				StyleFunc: func() core.Style {
 					return core.Style{
@@ -240,7 +240,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								viewer.FormatBytes(uint64(max(0, totalSize.Get()))),
 							)
 						},
-						Style:     core.Style{FontSize: 12, FlexGrow: 1, FlexShrink: 1},
+						Style:     core.Style{FontSize: 12, FlexGrow: 1, FlexShrink: core.Shrink(1)},
 						StyleFunc: ui.Colored(colors.Text),
 					},
 					ui.Button{
@@ -321,7 +321,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				Patch:    func() string { return content.Get() },
 				Unified:  true,
 				SoftWrap: wordWrap.Get(),
-				Style:    core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+				Style:    core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 			}
 		}
 
@@ -346,7 +346,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			},
 			OnSearchChange: searchResult.Set,
 			StylesFunc:     styles,
-			Style:          core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+			Style:          core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 		}
 	})
 

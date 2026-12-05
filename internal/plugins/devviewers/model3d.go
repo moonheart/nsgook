@@ -115,7 +115,7 @@ func (Model3DPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) core
 
 	var startYaw, startPitch float64
 	canvas := core.View{
-		Style: core.Style{FlexGrow: 1, FlexShrink: 1, Width: core.Pct(100), Height: core.Pct(100), Cursor: core.CursorPointer},
+		Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Width: core.Pct(100), Height: core.Pct(100), Cursor: core.CursorPointer},
 		OnPan: func(ev core.PanEvent) {
 			if ev.Phase == core.GestureBegan {
 				startYaw = yaw.GetUntracked()

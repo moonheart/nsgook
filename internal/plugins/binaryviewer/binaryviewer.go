@@ -199,7 +199,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 		},
 		Key:           func(i int) any { return i },
 		EstimatedSize: 22,
-		Style:         core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+		Style:         core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 		Row: func(cx *core.Scope, row core.ListRow) core.Node {
 			return ui.Press{
 				OnPress: func() {
@@ -264,7 +264,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			Width:      core.Pt(250),
 			MinHeight:  core.Pt(0),
 			Borders:    core.Edges{Left: 1},
-			FlexShrink: 0,
+			FlexShrink: core.NoShrink,
 		},
 		StyleFunc: func() core.Style {
 			return core.Style{
@@ -274,7 +274,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 		},
 		Children: []core.Node{
 			core.Scroll{
-				Style: core.Style{FlexGrow: 1, FlexShrink: 1, Width: core.Pct(100), Height: core.Pct(100)},
+				Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Width: core.Pct(100), Height: core.Pct(100)},
 				Children: []core.Node{
 					core.View{
 						Style: core.Style{Padding: core.All(12), Gap: 8},
@@ -319,7 +319,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						Style: core.Style{
 							Direction:  core.Row,
 							FlexGrow:   1,
-							FlexShrink: 1,
+							FlexShrink: core.Shrink(1),
 							MinWidth:   core.Pt(0),
 							MinHeight:  core.Pt(0),
 						},

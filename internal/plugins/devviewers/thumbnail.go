@@ -102,7 +102,7 @@ func (ThumbnailPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 				core.View{
 					Style: core.Style{
 						FlexGrow:       1,
-						FlexShrink:     1,
+						FlexShrink: core.Shrink(1),
 						Padding:        core.All(20),
 						AlignItems:     core.AlignCenter,
 						JustifyContent: core.JustifyCenter,

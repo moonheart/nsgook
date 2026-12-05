@@ -80,7 +80,7 @@ func Fill(children ...core.Node) core.Node {
 	return core.View{
 		Style: core.Style{
 			FlexGrow:   1,
-			FlexShrink: 1,
+			FlexShrink: core.Shrink(1),
 			MinHeight:  core.Pt(0),
 			MinWidth:   core.Pt(0),
 		},
@@ -98,7 +98,7 @@ func Toolbar(cx *core.Scope, children ...core.Node) core.Node {
 			Gap:        6,
 			Padding:    core.Symmetric(6, 10),
 			Borders:    core.Edges{Bottom: 1},
-			FlexShrink: 0,
+			FlexShrink: core.NoShrink,
 		},
 		StyleFunc: func() core.Style {
 			return core.Style{
@@ -120,7 +120,7 @@ func StatusBar(cx *core.Scope, children ...core.Node) core.Node {
 			Gap:        8,
 			Padding:    core.Symmetric(5, 12),
 			Borders:    core.Edges{Top: 1},
-			FlexShrink: 0,
+			FlexShrink: core.NoShrink,
 		},
 		StyleFunc: func() core.Style {
 			return core.Style{
@@ -194,13 +194,13 @@ func SectionCard(cx *core.Scope, title string, rows []KV, copyLabel string, onCo
 			Children: []core.Node{
 				core.Text{
 					Content:   r.Key,
-					Style:     core.Style{Width: core.Pt(130), FlexShrink: 0, FontSize: 12, FontWeight: ui.Medium},
+					Style:     core.Style{Width: core.Pt(130), FlexShrink: core.NoShrink, FontSize: 12, FontWeight: ui.Medium},
 					StyleFunc: ui.Colored(colors.Muted),
 				},
 				core.Text{
 					Content:    r.Value,
 					Selectable: core.SelectableOn,
-					Style:      core.Style{FlexGrow: 1, FlexShrink: 1, FontSize: 12},
+					Style:      core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), FontSize: 12},
 					StyleFunc:  ui.Colored(colors.Text),
 				},
 			},
@@ -257,7 +257,7 @@ func EmptyState(cx *core.Scope, icon func() *core.SVG, title, subtitle string) c
 	return core.View{
 		Style: core.Style{
 			FlexGrow:       1,
-			FlexShrink:     1,
+			FlexShrink: core.Shrink(1),
 			AlignItems:     core.AlignCenter,
 			JustifyContent: core.JustifyCenter,
 			Padding:        core.All(24),

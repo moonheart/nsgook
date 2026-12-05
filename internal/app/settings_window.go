@@ -537,7 +537,7 @@ func RenderSettingsSurface(cx *core.Scope, ctrl *Controller, onClose func()) cor
 		}
 
 		return core.View{
-			Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+			Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 			StyleFunc: func() core.Style {
 				return core.Style{Background: colors.Background()}
 			},

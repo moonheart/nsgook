@@ -168,7 +168,7 @@ func renderReportViewer(
 							badgeNodes = append(badgeNodes, core.Image{
 								Source:     core.ImageSource{Data: r.IconData},
 								ResizeMode: core.Contain,
-								Style:      core.Style{Width: core.Pt(28), Height: core.Pt(28), FlexShrink: 0},
+								Style:      core.Style{Width: core.Pt(28), Height: core.Pt(28), FlexShrink: core.NoShrink},
 							})
 						} else {
 							badgeNodes = append(badgeNodes, ui.IconOf(icon, 16, colors.Accent))
@@ -255,7 +255,7 @@ func renderReportViewer(
 					}
 
 					return core.Scroll{
-						Style: core.Style{FlexGrow: 1, FlexShrink: 1, Width: core.Pct(100), Height: core.Pct(100)},
+						Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Width: core.Pct(100), Height: core.Pct(100)},
 						Children: []core.Node{
 							core.View{
 								Style:    core.Style{Padding: core.All(16), Gap: 12},

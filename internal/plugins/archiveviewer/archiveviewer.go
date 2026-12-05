@@ -280,7 +280,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			MinWidth:   core.Pt(240),
 			MinHeight:  core.Pt(0),
 			Borders:    core.Edges{Right: 1},
-			FlexShrink: 0,
+			FlexShrink: core.NoShrink,
 		},
 		StyleFunc: func() core.Style { return core.Style{BorderColor: colors.Line()} },
 		Children: []core.Node{
@@ -324,7 +324,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								loadEntryPreview(rows[sel.Row].Path)
 							}
 						},
-						Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+						Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 					}
 				}
 
@@ -356,7 +356,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					},
 					Selection:     selection,
 					EstimatedSize: 28,
-					Style:         core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0), Padding: core.All(6)},
+					Style:         core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0), Padding: core.All(6)},
 					Row: func(cx *core.Scope, item ui.TreeItem) core.Node {
 						key, _ := item.Key().(string)
 						e := a.ByPath[key]
@@ -391,12 +391,12 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								core.Text{
 									Content:   label,
 									MaxLines:  1,
-									Style:     core.Style{FontSize: 12, FlexGrow: 1, FlexShrink: 1},
+									Style:     core.Style{FontSize: 12, FlexGrow: 1, FlexShrink: core.Shrink(1)},
 									StyleFunc: ui.Colored(colors.Text),
 								},
 								core.Text{
 									Content:   sizeStr,
-									Style:     core.Style{FontSize: 11, FlexShrink: 0},
+									Style:     core.Style{FontSize: 11, FlexShrink: core.NoShrink},
 									StyleFunc: ui.Colored(colors.Muted),
 								},
 							},
@@ -410,7 +410,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 	rightPane := core.View{
 		Style: core.Style{
 			FlexGrow:   1,
-			FlexShrink: 1,
+			FlexShrink: core.Shrink(1),
 			MinWidth:   core.Pt(0),
 			MinHeight:  core.Pt(0),
 		},
@@ -422,7 +422,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						core.Text{
 							ContentFunc: selectedPath.Get,
 							MaxLines:    1,
-							Style:       core.Style{FontSize: 12, FontWeight: ui.Medium, FlexGrow: 1, FlexShrink: 1},
+							Style:       core.Style{FontSize: 12, FontWeight: ui.Medium, FlexGrow: 1, FlexShrink: core.Shrink(1)},
 							StyleFunc:   ui.Colored(colors.Text),
 						},
 					)
@@ -432,7 +432,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				switch previewKind.Get() {
 				case "text":
 					return core.Scroll{
-						Style: core.Style{FlexGrow: 1, FlexShrink: 1, Width: core.Pct(100), Height: core.Pct(100)},
+						Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Width: core.Pct(100), Height: core.Pct(100)},
 						Children: []core.Node{
 							core.View{
 								Style: core.Style{Padding: core.All(12)},
@@ -451,7 +451,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					return core.View{
 						Style: core.Style{
 							FlexGrow:       1,
-							FlexShrink:     1,
+							FlexShrink: core.Shrink(1),
 							Padding:        core.All(14),
 							AlignItems:     core.AlignCenter,
 							JustifyContent: core.JustifyCenter,
@@ -491,7 +491,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						Style: core.Style{
 							Direction:  core.Row,
 							FlexGrow:   1,
-							FlexShrink: 1,
+							FlexShrink: core.Shrink(1),
 							MinWidth:   core.Pt(0),
 							MinHeight:  core.Pt(0),
 						},

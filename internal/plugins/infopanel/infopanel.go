@@ -209,7 +209,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			JustifyContent: core.JustifyCenter,
 			CornerRadius:   ui.RadiusCard,
 			BorderWidth:    1,
-			FlexShrink:     0,
+			FlexShrink: core.NoShrink,
 		},
 		StyleFunc: func() core.Style {
 			return core.Style{
@@ -242,7 +242,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 	details := core.View{
 		Style: core.Style{
 			FlexGrow:   1,
-			FlexShrink: 1,
+			FlexShrink: core.Shrink(1),
 			MinWidth:   core.Pt(0),
 			Gap:        6,
 		},
@@ -254,7 +254,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						Content:    viewer.DisplayName(path),
 						MaxLines:   2,
 						Selectable: core.SelectableOn,
-						Style:      core.Style{FontSize: 17, FontWeight: ui.Semibold, FlexShrink: 1},
+						Style:      core.Style{FontSize: 17, FontWeight: ui.Semibold, FlexShrink: core.Shrink(1)},
 						StyleFunc:  ui.Colored(colors.Text),
 					},
 					ui.Badge{TextFunc: kindLabel, Variant: ui.BadgeAccent},
@@ -356,13 +356,13 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								},
 								Then: func(cx *core.Scope) core.Node {
 									return core.View{
-										Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6, FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0)},
+										Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6, FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0)},
 										Children: []core.Node{
 											core.Text{
 												ContentFunc: func() string { return "SHA-256: " + hashState.Get() },
 												MaxLines:    1,
 												Selectable:  core.SelectableOn,
-												Style:       core.Style{FontSize: 11, FontFamily: ui.Mono, FlexShrink: 1},
+												Style:       core.Style{FontSize: 11, FontFamily: ui.Mono, FlexShrink: core.Shrink(1)},
 												StyleFunc:   ui.Colored(colors.Text),
 											},
 											pluginui.IconButton{
@@ -391,7 +391,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 	return core.View{
 		Style: core.Style{
 			FlexGrow:   1,
-			FlexShrink: 1,
+			FlexShrink: core.Shrink(1),
 			Direction:  core.Row,
 			AlignItems: core.AlignCenter,
 			Padding:    core.All(22),

@@ -30,9 +30,6 @@ go generate ./locales
 ```
 
 Notes:
-- Stay on nsgo v0.3.4 for now: v0.4.0 panics in the Windows painter's
-  `pushAreas` (empty damage areas) when the Settings window is opened, reproduced
-  twice; revisit once a patch release fixes it.
 - Format Go files with `gofmt -w` before finishing edits.
 - Never force-kill a user-running `NSGook.exe` if `build` reports `Access is denied`; report the lock cleanly instead.
 - Do not bypass `commit.gpgsign` when using Git.
@@ -69,4 +66,5 @@ Notes:
 5. **UI Primitives**:
    - Prefer `pluginui.IconButton` over `ui.IconButton` inside dynamic plugin views/toolbars that unmount frequently, to avoid retained hoisted tooltip overlay nodes.
    - Use `withLayoutSlotFlush` on `contentBody` branches in `viewer_window.go` so `core.Tree.laidOut` tail slots are overwritten when switching plugins.
+   - `core.Style.FlexShrink` takes `core.NoShrink` or `core.Shrink(n)` since nsgo 0.5; a bare `0` or `1` no longer compiles.
    - Configure `editor.Editor` with `NoFolding: true` and `NoIndentGuides: true` where appropriate, and wait for initial file load before mounting the editor.

@@ -298,7 +298,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 		RowHeight:    30,
 		HeaderHeight: 34,
 		StylesFunc:   pluginui.DataTableStyles(cx),
-		Style:        core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+		Style:        core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 	}
 
 	status := pluginui.StatusBar(cx,

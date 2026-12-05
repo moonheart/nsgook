@@ -117,7 +117,7 @@ func renderOfficeHTML(cx *core.Scope, originalPath, htmlDoc string, ctx *viewer.
 		Incognito:    true,
 		NoJavaScript: true,
 		PinchZoom:    true,
-		Style:        core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+		Style:        core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 	})
 }
 

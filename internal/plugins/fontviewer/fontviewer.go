@@ -142,7 +142,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 	waterfallSizes := []core.Points{12, 16, 20, 28, 36, 48, 64}
 
 	specimenView := core.Scroll{
-		Style: core.Style{FlexGrow: 1, FlexShrink: 1, Width: core.Pct(100), Height: core.Pct(100)},
+		Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Width: core.Pct(100), Height: core.Pct(100)},
 		Children: []core.Node{
 			core.View{
 				Style: core.Style{Padding: core.All(16), Gap: 14},
@@ -182,7 +182,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 											LineHeight: ptSize * 1.35,
 											FontFamily: fam,
 											FlexGrow:   1,
-											FlexShrink: 1,
+											FlexShrink: core.Shrink(1),
 										},
 										StyleFunc: ui.Colored(colors.Text),
 									},
@@ -239,7 +239,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			Gap:           6,
 			ColumnGap:     6,
 			EstimatedSize: 64,
-			Style:         core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0), Padding: core.All(12)},
+			Style:         core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0), Padding: core.All(12)},
 			Row: func(cx *core.Scope, row core.ListRow) core.Node {
 				r := runes[row.Index()]
 				glyph := string(r)

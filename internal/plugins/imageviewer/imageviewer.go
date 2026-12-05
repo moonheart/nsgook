@@ -415,7 +415,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					Source:    core.WebHTML(html, ""),
 					Incognito: true,
 					PinchZoom: true,
-					Style:     core.Style{FlexGrow: 1, FlexShrink: 1, Width: core.Pct(100), Height: core.Pct(100)},
+					Style:     core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Width: core.Pct(100), Height: core.Pct(100)},
 				}
 			}
 		}
@@ -547,7 +547,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 
 		return core.View{
 			OnLayout: func(b core.Bounds) { viewSize.Set(b.Size) },
-			Style:    core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+			Style:    core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 			Children: []core.Node{
 				camera.View{
 					State:     cam,
@@ -609,7 +609,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			},
 			Else: func(*core.Scope) core.Node {
 				return core.View{
-					Style:    core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+					Style:    core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 					Children: []core.Node{imageSurface, metaOverlay},
 				}
 			},

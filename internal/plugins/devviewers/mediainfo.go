@@ -105,7 +105,7 @@ func (MediaInfoPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 			Gap:        8,
 			Padding:    core.Symmetric(8, 14),
 			Borders:    core.Edges{Top: 1},
-			FlexShrink: 0,
+			FlexShrink: core.NoShrink,
 		},
 		StyleFunc: func() core.Style {
 			return core.Style{
@@ -116,7 +116,7 @@ func (MediaInfoPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 		Children: []core.Node{
 			core.Text{
 				Content:   "SHA-256",
-				Style:     core.Style{Width: core.Pt(130), FlexShrink: 0, FontSize: 12, FontWeight: ui.Medium},
+				Style:     core.Style{Width: core.Pt(130), FlexShrink: core.NoShrink, FontSize: 12, FontWeight: ui.Medium},
 				StyleFunc: ui.Colored(colors.Muted),
 			},
 			core.Show{
@@ -150,13 +150,13 @@ func (MediaInfoPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 				},
 				Then: func(cx *core.Scope) core.Node {
 					return core.View{
-						Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6, FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0)},
+						Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6, FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0)},
 						Children: []core.Node{
 							core.Text{
 								ContentFunc: func() string { return hashState.Get() },
 								MaxLines:    1,
 								Selectable:  core.SelectableOn,
-								Style:       core.Style{FontSize: 11, FontFamily: ui.Mono, FlexShrink: 1},
+								Style:       core.Style{FontSize: 11, FontFamily: ui.Mono, FlexShrink: core.Shrink(1)},
 								StyleFunc:   ui.Colored(colors.Text),
 							},
 							pluginui.IconButton{
@@ -182,7 +182,7 @@ func (MediaInfoPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 		Style: core.Style{
 			Direction:  core.Column,
 			FlexGrow:   1,
-			FlexShrink: 1,
+			FlexShrink: core.Shrink(1),
 			MinWidth:   core.Pt(0),
 			MinHeight:  core.Pt(0),
 		},

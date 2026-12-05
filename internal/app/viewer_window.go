@@ -723,7 +723,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 		Desktop: core.DesktopViewProps{WindowDrag: core.WindowDragOn},
 		Style: core.Style{
 			FlexGrow:       1,
-			FlexShrink:     1,
+			FlexShrink: core.Shrink(1),
 			MinWidth:       core.Pt(0),
 			Height:         core.Pct(100),
 			AlignItems:     core.AlignCenter,
@@ -761,7 +761,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 				Gap:         2,
 				Height:      core.Pt(34),
 				Padding:     core.Symmetric(0, 8),
-				FlexShrink:  0,
+				FlexShrink: core.NoShrink,
 				Borders:     core.Edges{Bottom: 1},
 				Background:  ui.Alpha(colors.Surface(), 0.78),
 				BorderColor: colors.Line(),
@@ -822,7 +822,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 				if s.ctx.FullWindowDragging.GetUntracked() {
 					return core.View{
 						Desktop: core.DesktopViewProps{WindowDrag: core.WindowDragOn},
-						Style:   core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+						Style:   core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 						Children: []core.Node{
 							plug.View(cx, curPath, s.ctx),
 						},
@@ -837,7 +837,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 				}
 				return pluginui.Fill(
 					core.View{
-						Style:     core.Style{Padding: core.Symmetric(8, 12), Borders: core.Edges{Bottom: 1}, FlexShrink: 0},
+						Style:     core.Style{Padding: core.Symmetric(8, 12), Borders: core.Edges{Bottom: 1}, FlexShrink: core.NoShrink},
 						StyleFunc: func() core.Style { return core.Style{Background: ui.TintsOf(cx).Danger(), BorderColor: colors.Line()} },
 						Children:  []core.Node{ui.Text(msg, 12, ui.Medium, colors.Danger)},
 					},
@@ -942,7 +942,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 		},
 		Style: core.Style{
 			FlexGrow:   1,
-			FlexShrink: 1,
+			FlexShrink: core.Shrink(1),
 			MinWidth:   core.Pt(0),
 			MinHeight:  core.Pt(0),
 			Overflow:   core.Hidden,

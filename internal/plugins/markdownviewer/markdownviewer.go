@@ -7,9 +7,9 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/nsgo-dev/nsgo/base/diagram"
+	"github.com/nsgo-dev/nsgo-diagram"
+	"github.com/nsgo-dev/nsgo-formula"
 	"github.com/nsgo-dev/nsgo/base/editor"
-	"github.com/nsgo-dev/nsgo/base/formula"
 	"github.com/nsgo-dev/nsgo/base/textview"
 	"github.com/nsgo-dev/nsgo/base/textview/highlight"
 	"github.com/nsgo-dev/nsgo/core"
@@ -144,7 +144,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				Style: core.Style{
 					Width:      core.Pt(220),
 					Borders:    core.Edges{Right: 1},
-					FlexShrink: 0,
+					FlexShrink: core.NoShrink,
 				},
 				StyleFunc: func() core.Style {
 					return core.Style{
@@ -163,7 +163,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						},
 					},
 					core.Scroll{
-						Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinHeight: core.Pt(0)},
+						Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinHeight: core.Pt(0)},
 						Children: []core.Node{
 							core.View{
 								Style: core.Style{Padding: core.All(8), Gap: 2},
@@ -205,14 +205,13 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 	}
 
 	renderedView := ui.ScrollView{
-		Style:        core.Style{FlexGrow: 1, FlexShrink: 1, MinHeight: core.Pt(0), MinWidth: core.Pt(0)},
+		Style:        core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinHeight: core.Pt(0), MinWidth: core.Pt(0)},
 		ContentStyle: core.Style{Padding: core.Symmetric(20, 28)},
 		Children: []core.Node{
 			ui.TextView{
 				MarkdownFunc:     rendered.Get,
 				Highlighter:      hl,
-				RenderMath:       formula.RenderMath,
-				RenderDiagram:    diagram.RenderDiagram,
+				Plugins:          []textview.Plugin{formula.Plugin(), diagram.Plugin()},
 				CodeBlockActions: []textview.CodeAction{{ID: textview.CopyAction}},
 				Selectable:       true,
 				OpenLinks:        true,
@@ -232,7 +231,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			NoActiveLine:   true,
 			NoIndentGuides: true,
 			StylesFunc:     textviewer.EditorStyles(cx),
-			Style:          core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+			Style:          core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 		}
 	})
 
@@ -274,7 +273,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				Style: core.Style{
 					Direction:  core.Row,
 					FlexGrow:   1,
-					FlexShrink: 1,
+					FlexShrink: core.Shrink(1),
 					MinWidth:   core.Pt(0),
 					MinHeight:  core.Pt(0),
 				},

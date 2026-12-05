@@ -316,7 +316,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				StyleFunc: ui.Colored(colors.Muted),
 			},
 			core.View{
-				Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(80)},
+				Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(80)},
 				OnTouch: func(e core.TouchEvent) {
 					if e.Phase == core.TouchEnd {
 						dragGuard.DragEnded()
@@ -440,7 +440,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			OnMouseLeave: func(core.MouseEvent) { controlsHide.Hide() },
 			Style: core.Style{
 				FlexGrow:   1,
-				FlexShrink: 1,
+				FlexShrink: core.Shrink(1),
 				MinWidth:   core.Pt(0),
 				MinHeight:  core.Pt(0),
 				Padding:    core.All(16),
@@ -463,7 +463,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								AlignItems:     core.AlignCenter,
 								JustifyContent: core.JustifyCenter,
 								Overflow:       core.Hidden,
-								FlexShrink:     0,
+								FlexShrink: core.NoShrink,
 							},
 							StyleFunc: func() core.Style {
 								return core.Style{
@@ -493,7 +493,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 							},
 						},
 						core.View{
-							Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 4},
+							Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 4},
 							Children: []core.Node{
 								core.Text{
 									ContentFunc: func() string {
@@ -556,7 +556,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				core.View{
 					Style: core.Style{
 						FlexGrow:     1,
-						FlexShrink:   1,
+						FlexShrink: core.Shrink(1),
 						MinHeight:    core.Pt(0),
 						Borders:      core.All(1),
 						CornerRadius: 10,
@@ -573,7 +573,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 							When: func() bool { return len(lyrics.Get()) > 0 },
 							Then: func(cx *core.Scope) core.Node {
 								return core.Scroll{
-									Style: core.Style{FlexGrow: 1, FlexShrink: 1, Width: core.Pct(100), Height: core.Pct(100)},
+									Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Width: core.Pct(100), Height: core.Pct(100)},
 									Children: []core.Node{
 										core.View{
 											Style: core.Style{Padding: core.All(12), Gap: 6},
@@ -671,7 +671,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				startWebFallback()
 			}
 		},
-		Style: core.Style{FlexGrow: 1, FlexShrink: 1, Width: core.Pct(100), Height: core.Pct(100)},
+		Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Width: core.Pct(100), Height: core.Pct(100)},
 	}
 
 	// Video layout with floating glass controls bar at the bottom.
@@ -682,7 +682,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 		OnMouseLeave: func(core.MouseEvent) { controlsHide.Hide() },
 		Style: core.Style{
 			FlexGrow:   1,
-			FlexShrink: 1,
+			FlexShrink: core.Shrink(1),
 			MinWidth:   core.Pt(0),
 			MinHeight:  core.Pt(0),
 		},
@@ -699,7 +699,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						PinchZoom: true,
 						Style: core.Style{
 							FlexGrow:   1,
-							FlexShrink: 1,
+							FlexShrink: core.Shrink(1),
 							MinWidth:   core.Pt(0),
 							MinHeight:  core.Pt(0),
 							Width:      core.Pct(100),

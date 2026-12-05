@@ -164,7 +164,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 		core.View{
 			Style: core.Style{
 				FlexGrow:     1,
-				FlexShrink:   1,
+				FlexShrink: core.Shrink(1),
 				MinWidth:     core.Pt(0),
 				Padding:      core.Symmetric(4, 10),
 				CornerRadius: ui.RadiusControl,
@@ -232,7 +232,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			NoActiveLine:   true,
 			NoIndentGuides: true,
 			StylesFunc:     textviewer.EditorStyles(cx),
-			Style:          core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+			Style:          core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 		}
 	})
 
@@ -247,7 +247,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				OnLoadStart:             updateNav,
 				OnLoad:                  updateNav,
 				OnNavigationStateChange: updateNav,
-				Style:                   core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
+				Style:                   core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), MinHeight: core.Pt(0)},
 			}
 		},
 		Else: func(cx *core.Scope) core.Node {
@@ -256,7 +256,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			}
 			return pluginui.Fill(
 				core.View{
-					Style: core.Style{Padding: core.Symmetric(6, 12), FlexShrink: 0},
+					Style: core.Style{Padding: core.Symmetric(6, 12), FlexShrink: core.NoShrink},
 					Children: []core.Node{
 						ui.Text(locales.For(cx).WebUnavailable(), 12, ui.Regular, colors.Muted),
 					},
