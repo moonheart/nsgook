@@ -339,6 +339,12 @@ func (c *Controller) Preview(path string, opts PreviewOptions) *ViewerSession {
 					return
 				}
 				cur := desktop.Frame(s.scope)
+				if cur.Width > 0 && cur.Height > 0 {
+					center := core.Point{X: cur.X + cur.Width/2, Y: cur.Y + cur.Height/2}
+					if d.Frame.Contains(center) {
+						return
+					}
+				}
 				desktop.SetWindowFrame(s.scope, CentreFrameOnDisplay(cur, d, c.app.Env().Displays()))
 			})
 		}
