@@ -723,7 +723,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 		Desktop: core.DesktopViewProps{WindowDrag: core.WindowDragOn},
 		Style: core.Style{
 			FlexGrow:       1,
-			FlexShrink: core.Shrink(1),
+			FlexShrink:     core.Shrink(1),
 			MinWidth:       core.Pt(0),
 			Height:         core.Pct(100),
 			AlignItems:     core.AlignCenter,
@@ -761,7 +761,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 				Gap:         2,
 				Height:      core.Pt(34),
 				Padding:     core.Symmetric(0, 8),
-				FlexShrink: core.NoShrink,
+				FlexShrink:  core.NoShrink,
 				Borders:     core.Edges{Bottom: 1},
 				Background:  ui.Alpha(colors.Surface(), 0.78),
 				BorderColor: colors.Line(),

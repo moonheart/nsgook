@@ -500,6 +500,12 @@ func (c *Controller) openSessionWindow(initialPath string, opts PreviewOptions) 
 	c.app.Run(func() {
 		cfg := c.cfg.Get()
 		mat := windowMaterialForConfig(cfg)
+		if mat == desktop.WindowMaterialNone {
+			// Open material-capable even for a solid window: Windows only
+			// changes a window's backdrop when it was composed at creation.
+			// The view applies the solid look once it mounts.
+			mat = desktop.WindowMaterialAcrylic
+		}
 
 		sess = NewViewerSession(c, c.app, initialPath, opts)
 		displays := c.app.Env().Displays()
