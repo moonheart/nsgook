@@ -510,7 +510,7 @@ func TestMoreMenuClosesWhenPreviewHides(t *testing.T) {
 	// Hiding the preview, as Space does, must dismiss the menu so a reused
 	// window does not show it still open.
 	a.Post(sess.Unload)
-	a.Settle()
+	a.Advance(200 * time.Millisecond)
 	if got := len(a.Query("id:menu-settings")); got != 0 {
 		t.Fatalf("expected the More menu closed on hide, got %d items", got)
 	}

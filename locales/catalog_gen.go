@@ -33,6 +33,8 @@ func In(locale string) Messages { return Messages{lang: Catalog.Match(locale)} }
 // For returns the messages in the language the app shows under cx
 // (i18n.Language), their times as the user reads them; a binding that
 // says them follows both as they change.
+//
+//go:noinline
 func For(cx *core.Scope) Messages {
 	msgs := In(i18n.Language(cx))
 	msgs.hc = cx.Env().LocaleSettings().HourCycle
@@ -40,8 +42,8 @@ func For(cx *core.Scope) Messages {
 }
 
 // Parameters names the parameters of each message that has some, by
-// its method, for the TSX declarations of the messages
-// (tsx.RegisterMessages).
+// its method, for code that calls the messages by name, such as a
+// binding that declares them to another language.
 var Parameters = map[string][]string{
 	"TrayTooltip":         {"version"},
 	"WinOpen":             {"name"},
@@ -542,885 +544,41 @@ var keyOfText = [numTexts]string{
 }
 
 // textsEn are the messages without arguments in en.
-var textsEn = i18n.NewTexts(""+
-	"NSGook"+
-	"NSGook is running in the background. Select a file and press Space to preview."+
-	"Preview File…"+
-	"Settings…"+
-	"Open Data Folder"+
-	"Run at Startup"+
-	"Close When Focus Lost"+
-	"Restart"+
-	"Quit"+
-	"Stay on Top"+
-	"Prevent Closing (Pin)"+
-	"Disable \"Close When Focus Lost\" to unpin, or close directly."+
-	"Open With…"+
-	"Reveal in File Manager"+
-	"Reveal / Share"+
-	"Reload"+
-	"More"+
-	"Maximize"+
-	"Restore"+
-	"Close"+
-	"Copy Path"+
-	"Path copied to clipboard"+
-	"Settings…"+
-	"Drop a file or folder here to preview"+
-	"This file type is blocked by your extension filter."+
-	"Loading preview…"+
-	"Settings"+
-	"Search settings"+
-	"Search…"+
-	"Results"+
-	"No matching settings."+
-	"Close"+
-	"General"+
-	"Appearance"+
-	"Viewers"+
-	"Extensions"+
-	"Plugins"+
-	"Behavior"+
-	"Startup & Tray"+
-	"Window & Material"+
-	"Language & Theme"+
-	"Text & Code Viewer"+
-	"Markdown Viewer"+
-	"Image Viewer"+
-	"Audio & Video Viewer"+
-	"Font Viewer"+
-	"Extension Filter"+
-	"Allowed & Blocked Lists"+
-	"Registered Viewers"+
-	"Show tray icon"+
-	"Keep an icon in the system notification area."+
-	"Run at login"+
-	"Start NSGook automatically when you sign in."+
-	"Close when focus lost"+
-	"Automatically close the unpinned preview window when another app takes focus."+
-	"Close on Space release (hold ≥ 750 ms)"+
-	"Hold Space to peek at a file and release to close."+
-	"Focus preview window on open"+
-	"Activate the preview window instead of keeping focus in the file manager."+
-	"Always on top by default"+
-	"Keep new preview windows above other windows."+
-	"Show preview window in taskbar"+
-	"Display the preview window in the taskbar and window switcher."+
-	"Show Reload button in title bar"+
-	"Add a dedicated reload button next to the Open action."+
-	"Auto-reload on file change"+
-	"Refresh the preview automatically when the file changes on disk."+
-	"Translucent backdrop"+
-	"Use system Acrylic/Mica translucency behind the preview window when supported."+
-	"Backdrop style"+
-	"Choose the window backdrop material on Windows 11/10."+
-	"Auto"+
-	"Solid (None)"+
-	"Mica"+
-	"Acrylic"+
-	"Mica Alt (Tabbed)"+
-	"Theme"+
-	"Follow the system appearance or force light or dark mode."+
-	"Follow system"+
-	"Light"+
-	"Dark"+
-	"Language"+
-	"Display language for menus, settings, and viewer controls."+
-	"Follow system"+
-	"English"+
-	"简体中文"+
-	"Show line numbers"+
-	"Display line numbers in the text and code viewer (Alt+L)."+
-	"Word wrap"+
-	"Wrap long lines to fit the window width (Alt+Z)."+
-	"Editor font size"+
-	"Font size in points for plain text and code previews."+
-	"Show table of contents"+
-	"Display the heading outline sidebar when opening Markdown files (Ctrl+Shift+L)."+
-	"Checkered transparency grid"+
-	"Show a checkerboard behind transparent images."+
-	"Render SVG in web engine"+
-	"Use the platform WebView when available for crisp interactive SVG previews."+
-	"Loop playback"+
-	"Restart video and audio playback automatically at the end."+
-	"Default volume"+
-	"Initial volume percentage for media playback."+
-	"Default font preview mode"+
-	"Choose specimen pangrams or glyph grid on open."+
-	"Specimen"+
-	"Glyph Grid"+
-	"Allowlist mode"+
-	"When enabled, only extensions in the allowlist can be previewed. Otherwise the blocklist is used."+
-	"Allowed extensions"+
-	"Comma or semicolon separated extensions (e.g. .txt, .md, .png)."+
-	"Blocked extensions"+
-	"Comma or semicolon separated extensions (e.g. .insv)."+
-	"Apply filter lists"+
-	"Folder"+
-	"Drive"+
-	"File"+
-	"Counting items…"+
-	"Compute SHA-256"+
-	"Computing…"+
-	"Copy SHA-256"+
-	"SHA-256 copied to clipboard"+
-	"Type"+
-	"Permissions"+
-	"View as Text"+
-	"View as Binary (Hex)"+
-	"View File / Media Info"+
-	"Zoom In"+
-	"Zoom Out"+
-	"Fit"+
-	"1:1"+
-	"Rotate Left"+
-	"Rotate Right"+
-	"Flip Horizontal"+
-	"Flip Vertical"+
-	"Toggle Transparency Grid"+
-	"Copy Image"+
-	"Image copied to clipboard"+
-	"Image Details"+
-	"Line Numbers (Alt+L)"+
-	"Word Wrap (Alt+Z)"+
-	"Find (Ctrl+F)"+
-	"Find in file…"+
-	"Next Match"+
-	"Previous Match"+
-	"Diff View"+
-	"Pretty Format JSON/XML"+
-	"Load Full File"+
-	"Table of Contents (Ctrl+Shift+L)"+
-	"Source / Rendered"+
-	"Outline"+
-	"Filter rows…"+
-	"First row is header"+
-	"Back"+
-	"Forward"+
-	"Reload"+
-	"Open in Browser"+
-	"Source / Web"+
-	"WebView is unavailable on this target; showing file summary."+
-	"PDF Document"+
-	"Pages"+
-	"PDF Version"+
-	"Title"+
-	"Author"+
-	"Play"+
-	"Pause"+
-	"Mute"+
-	"Unmute"+
-	"Loop"+
-	"Speed"+
-	"No lyrics"+
-	"Tree View"+
-	"List View"+
-	"Search archive entries…"+
-	"Name"+
-	"Size"+
-	"Packed"+
-	"Modified"+
-	"Select an entry to preview its text or image contents."+
-	"Entry is too large for inline preview."+
-	"Specimen"+
-	"Glyphs"+
-	"Type custom preview text…"+
-	"Family"+
-	"Style"+
-	"Version"+
-	"Glyphs"+
-	"Offset"+
-	"Hex offset (e.g. 0x1A0)"+
-	"Go"+
-	"Data Inspector"+
-	"UTF-8 / ASCII"+
-	"Summary"+
-	"Sections"+
-	"Imports"+
-	"Exports"+
-	"Symbols"+
-	"Modules"+
-	"Streams"+
-	"Tables"+
-	"Slides"+
-	"Sheets"+
-	"Attachments"+
-	"Permissions"+
-	"Details"+
-	"Valid"+
-	"Expired"+
-	"Not Yet Valid"+
-	"Empty sheet"+
-	"Wireframe"+
-	"Shaded"+
-	"Reset View"+
-	"Copy"+
-	"Copied to clipboard"+
-	"Error"+
-	"Preview is unavailable for this format."+
-	"Open Externally"+
-	"Empty"+
-	"Filter…",
+var textsEn = i18n.NewTexts("NSGookNSGook is running in the background. Select a file and press Space to preview.Preview File…Settings…Open Data FolderRun at StartupClose When Focus LostRestartQuitStay on TopPrevent Closing (Pin)Disable \"Close When Focus Lost\" to unpin, or close directly.Open With…Reveal in File ManagerReveal / ShareReloadMoreMaximizeRestoreCloseCopy PathPath copied to clipboardSettings…Drop a file or folder here to previewThis file type is blocked by your extension filter.Loading preview…SettingsSearch settingsSearch…ResultsNo matching settings.CloseGeneralAppearanceViewersExtensionsPluginsBehaviorStartup & TrayWindow & MaterialLanguage & ThemeText & Code ViewerMarkdown ViewerImage ViewerAudio & Video ViewerFont ViewerExtension FilterAllowed & Blocked ListsRegistered ViewersShow tray iconKeep an icon in the system notification area.Run at loginStart NSGook automatically when you sign in.Close when focus lostAutomatically close the unpinned preview window when another app takes focus.Close on Space release (hold ≥ 750 ms)Hold Space to peek at a file and release to close.Focus preview window on openActivate the preview window instead of keeping focus in the file manager.Always on top by defaultKeep new preview windows above other windows.Show preview window in taskbarDisplay the preview window in the taskbar and window switcher.Show Reload button in title barAdd a dedicated reload button next to the Open action.Auto-reload on file changeRefresh the preview automatically when the file changes on disk.Translucent backdropUse system Acrylic/Mica translucency behind the preview window when supported.Backdrop styleChoose the window backdrop material on Windows 11/10.AutoSolid (None)MicaAcrylicMica Alt (Tabbed)ThemeFollow the system appearance or force light or dark mode.Follow systemLightDarkLanguageDisplay language for menus, settings, and viewer controls.Follow systemEnglish简体中文Show line numbersDisplay line numbers in the text and code viewer (Alt+L).Word wrapWrap long lines to fit the window width (Alt+Z).Editor font sizeFont size in points for plain text and code previews.Show table of contentsDisplay the heading outline sidebar when opening Markdown files (Ctrl+Shift+L).Checkered transparency gridShow a checkerboard behind transparent images.Render SVG in web engineUse the platform WebView when available for crisp interactive SVG previews.Loop playbackRestart video and audio playback automatically at the end.Default volumeInitial volume percentage for media playback.Default font preview modeChoose specimen pangrams or glyph grid on open.SpecimenGlyph GridAllowlist modeWhen enabled, only extensions in the allowlist can be previewed. Otherwise the blocklist is used.Allowed extensionsComma or semicolon separated extensions (e.g. .txt, .md, .png).Blocked extensionsComma or semicolon separated extensions (e.g. .insv).Apply filter listsFolderDriveFileCounting items…Compute SHA-256Computing…Copy SHA-256SHA-256 copied to clipboardTypePermissionsView as TextView as Binary (Hex)View File / Media InfoZoom InZoom OutFit1:1Rotate LeftRotate RightFlip HorizontalFlip VerticalToggle Transparency GridCopy ImageImage copied to clipboardImage DetailsLine Numbers (Alt+L)Word Wrap (Alt+Z)Find (Ctrl+F)Find in file…Next MatchPrevious MatchDiff ViewPretty Format JSON/XMLLoad Full FileTable of Contents (Ctrl+Shift+L)Source / RenderedOutlineFilter rows…First row is headerBackForwardReloadOpen in BrowserSource / WebWebView is unavailable on this target; showing file summary.PDF DocumentPagesPDF VersionTitleAuthorPlayPauseMuteUnmuteLoopSpeedNo lyricsTree ViewList ViewSearch archive entries…NameSizePackedModifiedSelect an entry to preview its text or image contents.Entry is too large for inline preview.SpecimenGlyphsType custom preview text…FamilyStyleVersionGlyphsOffsetHex offset (e.g. 0x1A0)GoData InspectorUTF-8 / ASCIISummarySectionsImportsExportsSymbolsModulesStreamsTablesSlidesSheetsAttachmentsPermissionsDetailsValidExpiredNot Yet ValidEmpty sheetWireframeShadedReset ViewCopyCopied to clipboardErrorPreview is unavailable for this format.Open ExternallyEmptyFilter…",
 	[]uint16{
-		6,
-		78,
-		15,
-		11,
-		16,
-		14,
-		21,
-		7,
-		4,
-		11,
-		21,
-		60,
-		12,
-		22,
-		14,
-		6,
-		4,
-		8,
-		7,
-		5,
-		9,
-		24,
-		11,
-		37,
-		51,
-		18,
-		8,
-		15,
-		9,
-		7,
-		21,
-		5,
-		7,
-		10,
-		7,
-		10,
-		7,
-		8,
-		14,
-		17,
-		16,
-		18,
-		15,
-		12,
-		20,
-		11,
-		16,
-		23,
-		18,
-		14,
-		45,
-		12,
-		44,
-		21,
-		77,
-		40,
-		50,
-		28,
-		73,
-		24,
-		45,
-		30,
-		62,
-		31,
-		54,
-		26,
-		64,
-		20,
-		78,
-		14,
-		53,
-		4,
-		12,
-		4,
-		7,
-		17,
-		5,
-		57,
-		13,
-		5,
-		4,
-		8,
-		58,
-		13,
-		7,
-		12,
-		17,
-		57,
-		9,
-		48,
-		16,
-		53,
-		22,
-		79,
-		27,
-		46,
-		24,
-		75,
-		13,
-		58,
-		14,
-		45,
-		25,
-		47,
-		8,
-		10,
-		14,
-		97,
-		18,
-		63,
-		18,
-		53,
-		18,
-		6,
-		5,
-		4,
-		17,
-		15,
-		12,
-		12,
-		27,
-		4,
-		11,
-		12,
-		20,
-		22,
-		7,
-		8,
-		3,
-		3,
-		11,
-		12,
-		15,
-		13,
-		24,
-		10,
-		25,
-		13,
-		20,
-		17,
-		13,
-		15,
-		10,
-		14,
-		9,
-		22,
-		14,
-		32,
-		17,
-		7,
-		14,
-		19,
-		4,
-		7,
-		6,
-		15,
-		12,
-		60,
-		12,
-		5,
-		11,
-		5,
-		6,
-		4,
-		5,
-		4,
-		6,
-		4,
-		5,
-		9,
-		9,
-		9,
-		25,
-		4,
-		4,
-		6,
-		8,
-		54,
-		38,
-		8,
-		6,
-		27,
-		6,
-		5,
-		7,
-		6,
-		6,
-		23,
-		2,
-		14,
-		13,
-		7,
-		8,
-		7,
-		7,
-		7,
-		7,
-		7,
-		6,
-		6,
-		6,
-		11,
-		11,
-		7,
-		5,
-		7,
-		13,
-		11,
-		9,
-		6,
-		10,
-		4,
-		19,
-		5,
-		39,
-		15,
-		5,
-		9,
+		6, 78, 15, 11, 16, 14, 21, 7, 4, 11, 21, 60, 12, 22, 14, 6,
+		4, 8, 7, 5, 9, 24, 11, 37, 51, 18, 8, 15, 9, 7, 21, 5,
+		7, 10, 7, 10, 7, 8, 14, 17, 16, 18, 15, 12, 20, 11, 16, 23,
+		18, 14, 45, 12, 44, 21, 77, 40, 50, 28, 73, 24, 45, 30, 62, 31,
+		54, 26, 64, 20, 78, 14, 53, 4, 12, 4, 7, 17, 5, 57, 13, 5,
+		4, 8, 58, 13, 7, 12, 17, 57, 9, 48, 16, 53, 22, 79, 27, 46,
+		24, 75, 13, 58, 14, 45, 25, 47, 8, 10, 14, 97, 18, 63, 18, 53,
+		18, 6, 5, 4, 17, 15, 12, 12, 27, 4, 11, 12, 20, 22, 7, 8,
+		3, 3, 11, 12, 15, 13, 24, 10, 25, 13, 20, 17, 13, 15, 10, 14,
+		9, 22, 14, 32, 17, 7, 14, 19, 4, 7, 6, 15, 12, 60, 12, 5,
+		11, 5, 6, 4, 5, 4, 6, 4, 5, 9, 9, 9, 25, 4, 4, 6,
+		8, 54, 38, 8, 6, 27, 6, 5, 7, 6, 6, 23, 2, 14, 13, 7,
+		8, 7, 7, 7, 7, 7, 6, 6, 6, 11, 11, 7, 5, 7, 13, 11,
+		9, 6, 10, 4, 19, 5, 39, 15, 5, 9,
 	})
 
 // textsZhHans are the messages without arguments in zh-Hans.
-var textsZhHans = i18n.NewTexts(""+
-	"NSGook"+
-	"NSGook 已在后台运行，选中文件后按空格键即可快速预览。"+
-	"预览文件…"+
-	"设置…"+
-	"打开数据目录"+
-	"开机自启"+
-	"失去焦点时关闭"+
-	"重启"+
-	"退出"+
-	"置顶窗口"+
-	"防止关闭（固定）"+
-	"请先关闭“失去焦点时关闭”，或直接关闭窗口。"+
-	"打开方式…"+
-	"在文件管理器中显示"+
-	"显示 / 分享"+
-	"重新加载"+
-	"更多"+
-	"最大化"+
-	"还原"+
-	"关闭"+
-	"复制路径"+
-	"路径已复制到剪贴板"+
-	"设置…"+
-	"拖放文件或文件夹到此处即可预览"+
-	"此文件类型已被扩展名过滤规则拦截。"+
-	"正在加载预览…"+
-	"设置"+
-	"搜索设置"+
-	"搜索…"+
-	"搜索结果"+
-	"没有匹配的设置项。"+
-	"关闭"+
-	"通用"+
-	"外观"+
-	"查看器"+
-	"扩展名过滤"+
-	"插件列表"+
-	"行为"+
-	"启动与托盘"+
-	"窗口与材质"+
-	"语言与主题"+
-	"文本与代码查看器"+
-	"Markdown 查看器"+
-	"图片查看器"+
-	"音视频查看器"+
-	"字体查看器"+
-	"过滤模式"+
-	"白名单与黑名单"+
-	"已注册的查看器"+
-	"显示托盘图标"+
-	"在系统通知区域保留图标。"+
-	"登录时启动"+
-	"登录系统时自动启动 NSGook。"+
-	"失去焦点时关闭"+
-	"当其他应用获得焦点时自动关闭未固定的预览窗口。"+
-	"长按空格松开后关闭（≥ 750 ms）"+
-	"按住空格键偷窥文件，松手即关闭。"+
-	"打开时聚焦预览窗口"+
-	"激活预览窗口，而不是将焦点留在文件管理器中。"+
-	"默认置顶"+
-	"新打开的预览窗口始终保持在其他窗口之上。"+
-	"在任务栏显示预览窗口"+
-	"在任务栏和窗口切换器中显示预览窗口。"+
-	"标题栏显示刷新按钮"+
-	"在“打开”按钮旁显示独立的重新加载按钮。"+
-	"文件修改时自动重载"+
-	"当磁盘上的文件变化时自动刷新预览内容。"+
-	"半透明背景材质"+
-	"支持时在预览窗口背后启用系统的亚克力 / 云母半透明效果。"+
-	"背景材质样式"+
-	"选择 Windows 11/10 下的窗口背景材质。"+
-	"自动"+
-	"纯色（无）"+
-	"Mica（云母）"+
-	"Acrylic（亚克力）"+
-	"Mica Alt（标签页）"+
-	"主题"+
-	"跟随系统外观，或强制浅色 / 深色模式。"+
-	"跟随系统"+
-	"浅色"+
-	"深色"+
-	"语言"+
-	"菜单、设置和查看器控件的显示语言。"+
-	"跟随系统"+
-	"English"+
-	"简体中文"+
-	"显示行号"+
-	"在文本与代码查看器中显示行号（Alt+L）。"+
-	"自动换行"+
-	"长行自动折行以适应窗口宽度（Alt+Z）。"+
-	"编辑器字号"+
-	"纯文本与代码预览的字体大小（点）。"+
-	"显示目录大纲"+
-	"打开 Markdown 文件时显示标题大纲侧栏（Ctrl+Shift+L）。"+
-	"透明棋盘格背景"+
-	"在透明图片背后显示棋盘格背景。"+
-	"使用网页引擎渲染 SVG"+
-	"可用时通过平台 WebView 渲染清晰可交互的 SVG 矢量图。"+
-	"循环播放"+
-	"音视频播放结束时自动从头重播。"+
-	"默认音量"+
-	"媒体播放的初始音量百分比。"+
-	"默认字体预览模式"+
-	"打开字体文件时默认显示示例文本或字形网格。"+
-	"示例排版"+
-	"字形网格"+
-	"白名单模式"+
-	"启用后仅允许白名单内的扩展名预览；否则使用黑名单模式。"+
-	"允许的扩展名"+
-	"以逗号或分号分隔的扩展名（例如 .txt, .md, .png）。"+
-	"拦截的扩展名"+
-	"以逗号或分号分隔的扩展名（例如 .insv）。"+
-	"应用过滤列表"+
-	"文件夹"+
-	"磁盘驱动器"+
-	"文件"+
-	"正在统计项目…"+
-	"计算 SHA-256"+
-	"计算中…"+
-	"复制 SHA-256"+
-	"SHA-256 已复制到剪贴板"+
-	"类型"+
-	"权限"+
-	"以文本方式查看"+
-	"以二进制（十六进制）查看"+
-	"查看文件 / 媒体信息"+
-	"放大"+
-	"缩小"+
-	"适应窗口"+
-	"1:1"+
-	"向左旋转"+
-	"向右旋转"+
-	"水平翻转"+
-	"垂直翻转"+
-	"切换透明网格"+
-	"复制图片"+
-	"图片已复制到剪贴板"+
-	"图片详细信息"+
-	"行号（Alt+L）"+
-	"自动换行（Alt+Z）"+
-	"查找（Ctrl+F）"+
-	"在文件中查找…"+
-	"下一个匹配"+
-	"上一个匹配"+
-	"差异对比视图"+
-	"格式化 JSON/XML"+
-	"加载完整文件"+
-	"目录大纲（Ctrl+Shift+L）"+
-	"源码 / 渲染"+
-	"目录"+
-	"筛选行…"+
-	"首行为表头"+
-	"后退"+
-	"前进"+
-	"刷新"+
-	"在浏览器中打开"+
-	"源码 / 网页"+
-	"当前平台不支持 WebView，以下显示文件摘要。"+
-	"PDF 文档"+
-	"页数"+
-	"PDF 版本"+
-	"标题"+
-	"作者"+
-	"播放"+
-	"暂停"+
-	"静音"+
-	"取消静音"+
-	"循环"+
-	"倍速"+
-	"暂无歌词"+
-	"树形视图"+
-	"列表视图"+
-	"搜索压缩包条目…"+
-	"名称"+
-	"原始大小"+
-	"压缩后"+
-	"修改时间"+
-	"选择条目即可内联预览文本或图片内容。"+
-	"条目体积过大，无法内联预览。"+
-	"示例排版"+
-	"字形网格"+
-	"输入自定义预览文本…"+
-	"字体家族"+
-	"样式"+
-	"版本"+
-	"字形数"+
-	"偏移"+
-	"十六进制偏移（如 0x1A0）"+
-	"跳转"+
-	"数据解析器"+
-	"UTF-8 / ASCII"+
-	"摘要"+
-	"节区"+
-	"导入表"+
-	"导出表"+
-	"符号表"+
-	"模块"+
-	"流"+
-	"数据表"+
-	"幻灯片"+
-	"工作表"+
-	"附件"+
-	"权限"+
-	"详细信息"+
-	"有效"+
-	"已过期"+
-	"尚未生效"+
-	"空工作表"+
-	"线框"+
-	"着色"+
-	"重置视角"+
-	"复制"+
-	"已复制到剪贴板"+
-	"错误"+
-	"暂不支持预览此格式。"+
-	"用外部程序打开"+
-	"空"+
-	"筛选…",
+var textsZhHans = i18n.NewTexts("NSGookNSGook 已在后台运行，选中文件后按空格键即可快速预览。预览文件…设置…打开数据目录开机自启失去焦点时关闭重启退出置顶窗口防止关闭（固定）请先关闭“失去焦点时关闭”，或直接关闭窗口。打开方式…在文件管理器中显示显示 / 分享重新加载更多最大化还原关闭复制路径路径已复制到剪贴板设置…拖放文件或文件夹到此处即可预览此文件类型已被扩展名过滤规则拦截。正在加载预览…设置搜索设置搜索…搜索结果没有匹配的设置项。关闭通用外观查看器扩展名过滤插件列表行为启动与托盘窗口与材质语言与主题文本与代码查看器Markdown 查看器图片查看器音视频查看器字体查看器过滤模式白名单与黑名单已注册的查看器显示托盘图标在系统通知区域保留图标。登录时启动登录系统时自动启动 NSGook。失去焦点时关闭当其他应用获得焦点时自动关闭未固定的预览窗口。长按空格松开后关闭（≥ 750 ms）按住空格键偷窥文件，松手即关闭。打开时聚焦预览窗口激活预览窗口，而不是将焦点留在文件管理器中。默认置顶新打开的预览窗口始终保持在其他窗口之上。在任务栏显示预览窗口在任务栏和窗口切换器中显示预览窗口。标题栏显示刷新按钮在“打开”按钮旁显示独立的重新加载按钮。文件修改时自动重载当磁盘上的文件变化时自动刷新预览内容。半透明背景材质支持时在预览窗口背后启用系统的亚克力 / 云母半透明效果。背景材质样式选择 Windows 11/10 下的窗口背景材质。自动纯色（无）Mica（云母）Acrylic（亚克力）Mica Alt（标签页）主题跟随系统外观，或强制浅色 / 深色模式。跟随系统浅色深色语言菜单、设置和查看器控件的显示语言。跟随系统English简体中文显示行号在文本与代码查看器中显示行号（Alt+L）。自动换行长行自动折行以适应窗口宽度（Alt+Z）。编辑器字号纯文本与代码预览的字体大小（点）。显示目录大纲打开 Markdown 文件时显示标题大纲侧栏（Ctrl+Shift+L）。透明棋盘格背景在透明图片背后显示棋盘格背景。使用网页引擎渲染 SVG可用时通过平台 WebView 渲染清晰可交互的 SVG 矢量图。循环播放音视频播放结束时自动从头重播。默认音量媒体播放的初始音量百分比。默认字体预览模式打开字体文件时默认显示示例文本或字形网格。示例排版字形网格白名单模式启用后仅允许白名单内的扩展名预览；否则使用黑名单模式。允许的扩展名以逗号或分号分隔的扩展名（例如 .txt, .md, .png）。拦截的扩展名以逗号或分号分隔的扩展名（例如 .insv）。应用过滤列表文件夹磁盘驱动器文件正在统计项目…计算 SHA-256计算中…复制 SHA-256SHA-256 已复制到剪贴板类型权限以文本方式查看以二进制（十六进制）查看查看文件 / 媒体信息放大缩小适应窗口1:1向左旋转向右旋转水平翻转垂直翻转切换透明网格复制图片图片已复制到剪贴板图片详细信息行号（Alt+L）自动换行（Alt+Z）查找（Ctrl+F）在文件中查找…下一个匹配上一个匹配差异对比视图格式化 JSON/XML加载完整文件目录大纲（Ctrl+Shift+L）源码 / 渲染目录筛选行…首行为表头后退前进刷新在浏览器中打开源码 / 网页当前平台不支持 WebView，以下显示文件摘要。PDF 文档页数PDF 版本标题作者播放暂停静音取消静音循环倍速暂无歌词树形视图列表视图搜索压缩包条目…名称原始大小压缩后修改时间选择条目即可内联预览文本或图片内容。条目体积过大，无法内联预览。示例排版字形网格输入自定义预览文本…字体家族样式版本字形数偏移十六进制偏移（如 0x1A0）跳转数据解析器UTF-8 / ASCII摘要节区导入表导出表符号表模块流数据表幻灯片工作表附件权限详细信息有效已过期尚未生效空工作表线框着色重置视角复制已复制到剪贴板错误暂不支持预览此格式。用外部程序打开空筛选…",
 	[]uint16{
-		6,
-		76,
-		15,
-		9,
-		18,
-		12,
-		21,
-		6,
-		6,
-		12,
-		24,
-		66,
-		15,
-		27,
-		15,
-		12,
-		6,
-		9,
-		6,
-		6,
-		12,
-		27,
-		9,
-		45,
-		51,
-		21,
-		6,
-		12,
-		9,
-		12,
-		27,
-		6,
-		6,
-		6,
-		9,
-		15,
-		12,
-		6,
-		15,
-		15,
-		15,
-		24,
-		18,
-		15,
-		18,
-		15,
-		12,
-		21,
-		21,
-		18,
-		36,
-		15,
-		37,
-		21,
-		69,
-		43,
-		48,
-		27,
-		66,
-		12,
-		60,
-		30,
-		54,
-		27,
-		60,
-		27,
-		57,
-		21,
-		81,
-		18,
-		48,
-		6,
-		15,
-		16,
-		22,
-		23,
-		6,
-		54,
-		12,
-		6,
-		6,
-		6,
-		51,
-		12,
-		7,
-		12,
-		12,
-		56,
-		12,
-		53,
-		15,
-		51,
-		18,
-		70,
-		21,
-		45,
-		28,
-		71,
-		12,
-		45,
-		12,
-		39,
-		24,
-		63,
-		12,
-		12,
-		15,
-		81,
-		18,
-		67,
-		18,
-		57,
-		18,
-		9,
-		15,
-		6,
-		21,
-		14,
-		12,
-		14,
-		29,
-		6,
-		6,
-		21,
-		36,
-		27,
-		6,
-		6,
-		12,
-		3,
-		12,
-		12,
-		12,
-		12,
-		18,
-		12,
-		27,
-		18,
-		17,
-		23,
-		18,
-		21,
-		15,
-		15,
-		18,
-		18,
-		18,
-		30,
-		15,
-		6,
-		12,
-		15,
-		6,
-		6,
-		6,
-		21,
-		15,
-		59,
-		10,
-		6,
-		10,
-		6,
-		6,
-		6,
-		6,
-		6,
-		12,
-		6,
-		6,
-		12,
-		12,
-		12,
-		24,
-		6,
-		12,
-		9,
-		12,
-		54,
-		42,
-		12,
-		12,
-		30,
-		12,
-		6,
-		6,
-		9,
-		6,
-		33,
-		6,
-		15,
-		13,
-		6,
-		6,
-		9,
-		9,
-		9,
-		6,
-		3,
-		9,
-		9,
-		9,
-		6,
-		6,
-		12,
-		6,
-		9,
-		12,
-		12,
-		6,
-		6,
-		12,
-		6,
-		21,
-		6,
-		30,
-		21,
-		3,
-		9,
+		6, 76, 15, 9, 18, 12, 21, 6, 6, 12, 24, 66, 15, 27, 15, 12,
+		6, 9, 6, 6, 12, 27, 9, 45, 51, 21, 6, 12, 9, 12, 27, 6,
+		6, 6, 9, 15, 12, 6, 15, 15, 15, 24, 18, 15, 18, 15, 12, 21,
+		21, 18, 36, 15, 37, 21, 69, 43, 48, 27, 66, 12, 60, 30, 54, 27,
+		60, 27, 57, 21, 81, 18, 48, 6, 15, 16, 22, 23, 6, 54, 12, 6,
+		6, 6, 51, 12, 7, 12, 12, 56, 12, 53, 15, 51, 18, 70, 21, 45,
+		28, 71, 12, 45, 12, 39, 24, 63, 12, 12, 15, 81, 18, 67, 18, 57,
+		18, 9, 15, 6, 21, 14, 12, 14, 29, 6, 6, 21, 36, 27, 6, 6,
+		12, 3, 12, 12, 12, 12, 18, 12, 27, 18, 17, 23, 18, 21, 15, 15,
+		18, 18, 18, 30, 15, 6, 12, 15, 6, 6, 6, 21, 15, 59, 10, 6,
+		10, 6, 6, 6, 6, 6, 12, 6, 6, 12, 12, 12, 24, 6, 12, 9,
+		12, 54, 42, 12, 12, 30, 12, 6, 6, 9, 6, 33, 6, 15, 13, 6,
+		6, 9, 9, 9, 6, 3, 9, 9, 9, 6, 6, 12, 6, 9, 12, 12,
+		6, 6, 12, 6, 21, 6, 30, 21, 3, 9,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -1441,6 +599,8 @@ var suppliedTexts = map[string]*[numTexts]string{}
 
 // text says the message without arguments at i in the language of msgs,
 // else of the languages it falls back to, else of the source.
+//
+//go:noinline
 func (msgs Messages) text(i int) string {
 	if i18n.IsPseudo(msgs.lang) {
 		return i18n.Pseudo(msgs.lang, textsEn.At(i))
@@ -1458,6 +618,14 @@ func (msgs Messages) text(i int) string {
 			}
 		}
 	}
+}
+
+// textFor says the message without arguments at i in the language the app
+// shows under cx.
+//
+//go:noinline
+func textFor(cx *core.Scope, i int) string {
+	return In(i18n.Language(cx)).text(i)
 }
 
 // Supply adds the messages t has in lang to the catalog, over its own.
@@ -1554,14 +722,14 @@ func (msgs Messages) arg(s string) string {
 // in the language the app shows under cx.
 //
 // Application name.
-func AppName(cx *core.Scope) string { return For(cx).AppName() }
+func AppName(cx *core.Scope) string { return textFor(cx, textAppName) }
 
 // AppName is the package's AppName in the language of msgs.
 func (msgs Messages) AppName() string { return msgs.text(textAppName) }
 
 // AppStartNotice says "NSGook is running in the background. Select a file and press Space to preview."
 // in the language the app shows under cx.
-func AppStartNotice(cx *core.Scope) string { return For(cx).AppStartNotice() }
+func AppStartNotice(cx *core.Scope) string { return textFor(cx, textAppStartNotice) }
 
 // AppStartNotice is the package's AppStartNotice in the language of msgs.
 func (msgs Messages) AppStartNotice() string { return msgs.text(textAppStartNotice) }
@@ -1590,70 +758,70 @@ func (msgs Messages) TrayTooltip(version string) string {
 
 // TrayPreviewFile says "Preview File…"
 // in the language the app shows under cx.
-func TrayPreviewFile(cx *core.Scope) string { return For(cx).TrayPreviewFile() }
+func TrayPreviewFile(cx *core.Scope) string { return textFor(cx, textTrayPreviewFile) }
 
 // TrayPreviewFile is the package's TrayPreviewFile in the language of msgs.
 func (msgs Messages) TrayPreviewFile() string { return msgs.text(textTrayPreviewFile) }
 
 // TrayOpenSettings says "Settings…"
 // in the language the app shows under cx.
-func TrayOpenSettings(cx *core.Scope) string { return For(cx).TrayOpenSettings() }
+func TrayOpenSettings(cx *core.Scope) string { return textFor(cx, textTrayOpenSettings) }
 
 // TrayOpenSettings is the package's TrayOpenSettings in the language of msgs.
 func (msgs Messages) TrayOpenSettings() string { return msgs.text(textTrayOpenSettings) }
 
 // TrayOpenDataFolder says "Open Data Folder"
 // in the language the app shows under cx.
-func TrayOpenDataFolder(cx *core.Scope) string { return For(cx).TrayOpenDataFolder() }
+func TrayOpenDataFolder(cx *core.Scope) string { return textFor(cx, textTrayOpenDataFolder) }
 
 // TrayOpenDataFolder is the package's TrayOpenDataFolder in the language of msgs.
 func (msgs Messages) TrayOpenDataFolder() string { return msgs.text(textTrayOpenDataFolder) }
 
 // TrayRunAtStartup says "Run at Startup"
 // in the language the app shows under cx.
-func TrayRunAtStartup(cx *core.Scope) string { return For(cx).TrayRunAtStartup() }
+func TrayRunAtStartup(cx *core.Scope) string { return textFor(cx, textTrayRunAtStartup) }
 
 // TrayRunAtStartup is the package's TrayRunAtStartup in the language of msgs.
 func (msgs Messages) TrayRunAtStartup() string { return msgs.text(textTrayRunAtStartup) }
 
 // TrayCloseOnLostFocus says "Close When Focus Lost"
 // in the language the app shows under cx.
-func TrayCloseOnLostFocus(cx *core.Scope) string { return For(cx).TrayCloseOnLostFocus() }
+func TrayCloseOnLostFocus(cx *core.Scope) string { return textFor(cx, textTrayCloseOnLostFocus) }
 
 // TrayCloseOnLostFocus is the package's TrayCloseOnLostFocus in the language of msgs.
 func (msgs Messages) TrayCloseOnLostFocus() string { return msgs.text(textTrayCloseOnLostFocus) }
 
 // TrayRestart says "Restart"
 // in the language the app shows under cx.
-func TrayRestart(cx *core.Scope) string { return For(cx).TrayRestart() }
+func TrayRestart(cx *core.Scope) string { return textFor(cx, textTrayRestart) }
 
 // TrayRestart is the package's TrayRestart in the language of msgs.
 func (msgs Messages) TrayRestart() string { return msgs.text(textTrayRestart) }
 
 // TrayQuit says "Quit"
 // in the language the app shows under cx.
-func TrayQuit(cx *core.Scope) string { return For(cx).TrayQuit() }
+func TrayQuit(cx *core.Scope) string { return textFor(cx, textTrayQuit) }
 
 // TrayQuit is the package's TrayQuit in the language of msgs.
 func (msgs Messages) TrayQuit() string { return msgs.text(textTrayQuit) }
 
 // WinStayTop says "Stay on Top"
 // in the language the app shows under cx.
-func WinStayTop(cx *core.Scope) string { return For(cx).WinStayTop() }
+func WinStayTop(cx *core.Scope) string { return textFor(cx, textWinStayTop) }
 
 // WinStayTop is the package's WinStayTop in the language of msgs.
 func (msgs Messages) WinStayTop() string { return msgs.text(textWinStayTop) }
 
 // WinPreventClosing says "Prevent Closing (Pin)"
 // in the language the app shows under cx.
-func WinPreventClosing(cx *core.Scope) string { return For(cx).WinPreventClosing() }
+func WinPreventClosing(cx *core.Scope) string { return textFor(cx, textWinPreventClosing) }
 
 // WinPreventClosing is the package's WinPreventClosing in the language of msgs.
 func (msgs Messages) WinPreventClosing() string { return msgs.text(textWinPreventClosing) }
 
 // WinCantPreventClosing says "Disable \"Close When Focus Lost\" to unpin, or close directly."
 // in the language the app shows under cx.
-func WinCantPreventClosing(cx *core.Scope) string { return For(cx).WinCantPreventClosing() }
+func WinCantPreventClosing(cx *core.Scope) string { return textFor(cx, textWinCantPreventClosing) }
 
 // WinCantPreventClosing is the package's WinCantPreventClosing in the language of msgs.
 func (msgs Messages) WinCantPreventClosing() string { return msgs.text(textWinCantPreventClosing) }
@@ -1748,91 +916,91 @@ func (msgs Messages) WinBrowseFolder(name string) string {
 
 // WinOpenWith says "Open With…"
 // in the language the app shows under cx.
-func WinOpenWith(cx *core.Scope) string { return For(cx).WinOpenWith() }
+func WinOpenWith(cx *core.Scope) string { return textFor(cx, textWinOpenWith) }
 
 // WinOpenWith is the package's WinOpenWith in the language of msgs.
 func (msgs Messages) WinOpenWith() string { return msgs.text(textWinOpenWith) }
 
 // WinRevealInExplorer says "Reveal in File Manager"
 // in the language the app shows under cx.
-func WinRevealInExplorer(cx *core.Scope) string { return For(cx).WinRevealInExplorer() }
+func WinRevealInExplorer(cx *core.Scope) string { return textFor(cx, textWinRevealInExplorer) }
 
 // WinRevealInExplorer is the package's WinRevealInExplorer in the language of msgs.
 func (msgs Messages) WinRevealInExplorer() string { return msgs.text(textWinRevealInExplorer) }
 
 // WinShare says "Reveal / Share"
 // in the language the app shows under cx.
-func WinShare(cx *core.Scope) string { return For(cx).WinShare() }
+func WinShare(cx *core.Scope) string { return textFor(cx, textWinShare) }
 
 // WinShare is the package's WinShare in the language of msgs.
 func (msgs Messages) WinShare() string { return msgs.text(textWinShare) }
 
 // WinReload says "Reload"
 // in the language the app shows under cx.
-func WinReload(cx *core.Scope) string { return For(cx).WinReload() }
+func WinReload(cx *core.Scope) string { return textFor(cx, textWinReload) }
 
 // WinReload is the package's WinReload in the language of msgs.
 func (msgs Messages) WinReload() string { return msgs.text(textWinReload) }
 
 // WinMore says "More"
 // in the language the app shows under cx.
-func WinMore(cx *core.Scope) string { return For(cx).WinMore() }
+func WinMore(cx *core.Scope) string { return textFor(cx, textWinMore) }
 
 // WinMore is the package's WinMore in the language of msgs.
 func (msgs Messages) WinMore() string { return msgs.text(textWinMore) }
 
 // WinMaximize says "Maximize"
 // in the language the app shows under cx.
-func WinMaximize(cx *core.Scope) string { return For(cx).WinMaximize() }
+func WinMaximize(cx *core.Scope) string { return textFor(cx, textWinMaximize) }
 
 // WinMaximize is the package's WinMaximize in the language of msgs.
 func (msgs Messages) WinMaximize() string { return msgs.text(textWinMaximize) }
 
 // WinRestore says "Restore"
 // in the language the app shows under cx.
-func WinRestore(cx *core.Scope) string { return For(cx).WinRestore() }
+func WinRestore(cx *core.Scope) string { return textFor(cx, textWinRestore) }
 
 // WinRestore is the package's WinRestore in the language of msgs.
 func (msgs Messages) WinRestore() string { return msgs.text(textWinRestore) }
 
 // WinClose says "Close"
 // in the language the app shows under cx.
-func WinClose(cx *core.Scope) string { return For(cx).WinClose() }
+func WinClose(cx *core.Scope) string { return textFor(cx, textWinClose) }
 
 // WinClose is the package's WinClose in the language of msgs.
 func (msgs Messages) WinClose() string { return msgs.text(textWinClose) }
 
 // WinMoreCopyPath says "Copy Path"
 // in the language the app shows under cx.
-func WinMoreCopyPath(cx *core.Scope) string { return For(cx).WinMoreCopyPath() }
+func WinMoreCopyPath(cx *core.Scope) string { return textFor(cx, textWinMoreCopyPath) }
 
 // WinMoreCopyPath is the package's WinMoreCopyPath in the language of msgs.
 func (msgs Messages) WinMoreCopyPath() string { return msgs.text(textWinMoreCopyPath) }
 
 // WinMoreCopySuccess says "Path copied to clipboard"
 // in the language the app shows under cx.
-func WinMoreCopySuccess(cx *core.Scope) string { return For(cx).WinMoreCopySuccess() }
+func WinMoreCopySuccess(cx *core.Scope) string { return textFor(cx, textWinMoreCopySuccess) }
 
 // WinMoreCopySuccess is the package's WinMoreCopySuccess in the language of msgs.
 func (msgs Messages) WinMoreCopySuccess() string { return msgs.text(textWinMoreCopySuccess) }
 
 // WinMoreSettings says "Settings…"
 // in the language the app shows under cx.
-func WinMoreSettings(cx *core.Scope) string { return For(cx).WinMoreSettings() }
+func WinMoreSettings(cx *core.Scope) string { return textFor(cx, textWinMoreSettings) }
 
 // WinMoreSettings is the package's WinMoreSettings in the language of msgs.
 func (msgs Messages) WinMoreSettings() string { return msgs.text(textWinMoreSettings) }
 
 // WinDropHint says "Drop a file or folder here to preview"
 // in the language the app shows under cx.
-func WinDropHint(cx *core.Scope) string { return For(cx).WinDropHint() }
+func WinDropHint(cx *core.Scope) string { return textFor(cx, textWinDropHint) }
 
 // WinDropHint is the package's WinDropHint in the language of msgs.
 func (msgs Messages) WinDropHint() string { return msgs.text(textWinDropHint) }
 
 // WinFileBlocked says "This file type is blocked by your extension filter."
 // in the language the app shows under cx.
-func WinFileBlocked(cx *core.Scope) string { return For(cx).WinFileBlocked() }
+func WinFileBlocked(cx *core.Scope) string { return textFor(cx, textWinFileBlocked) }
 
 // WinFileBlocked is the package's WinFileBlocked in the language of msgs.
 func (msgs Messages) WinFileBlocked() string { return msgs.text(textWinFileBlocked) }
@@ -1861,28 +1029,30 @@ func (msgs Messages) WinPreviewFailed(name string) string {
 
 // WinLoading says "Loading preview…"
 // in the language the app shows under cx.
-func WinLoading(cx *core.Scope) string { return For(cx).WinLoading() }
+func WinLoading(cx *core.Scope) string { return textFor(cx, textWinLoading) }
 
 // WinLoading is the package's WinLoading in the language of msgs.
 func (msgs Messages) WinLoading() string { return msgs.text(textWinLoading) }
 
 // SettingsTitle says "Settings"
 // in the language the app shows under cx.
-func SettingsTitle(cx *core.Scope) string { return For(cx).SettingsTitle() }
+func SettingsTitle(cx *core.Scope) string { return textFor(cx, textSettingsTitle) }
 
 // SettingsTitle is the package's SettingsTitle in the language of msgs.
 func (msgs Messages) SettingsTitle() string { return msgs.text(textSettingsTitle) }
 
 // SettingsSearch says "Search settings"
 // in the language the app shows under cx.
-func SettingsSearch(cx *core.Scope) string { return For(cx).SettingsSearch() }
+func SettingsSearch(cx *core.Scope) string { return textFor(cx, textSettingsSearch) }
 
 // SettingsSearch is the package's SettingsSearch in the language of msgs.
 func (msgs Messages) SettingsSearch() string { return msgs.text(textSettingsSearch) }
 
 // SettingsSearchPlaceholder says "Search…"
 // in the language the app shows under cx.
-func SettingsSearchPlaceholder(cx *core.Scope) string { return For(cx).SettingsSearchPlaceholder() }
+func SettingsSearchPlaceholder(cx *core.Scope) string {
+	return textFor(cx, textSettingsSearchPlaceholder)
+}
 
 // SettingsSearchPlaceholder is the package's SettingsSearchPlaceholder in the language of msgs.
 func (msgs Messages) SettingsSearchPlaceholder() string {
@@ -1891,133 +1061,133 @@ func (msgs Messages) SettingsSearchPlaceholder() string {
 
 // SettingsResults says "Results"
 // in the language the app shows under cx.
-func SettingsResults(cx *core.Scope) string { return For(cx).SettingsResults() }
+func SettingsResults(cx *core.Scope) string { return textFor(cx, textSettingsResults) }
 
 // SettingsResults is the package's SettingsResults in the language of msgs.
 func (msgs Messages) SettingsResults() string { return msgs.text(textSettingsResults) }
 
 // SettingsEmpty says "No matching settings."
 // in the language the app shows under cx.
-func SettingsEmpty(cx *core.Scope) string { return For(cx).SettingsEmpty() }
+func SettingsEmpty(cx *core.Scope) string { return textFor(cx, textSettingsEmpty) }
 
 // SettingsEmpty is the package's SettingsEmpty in the language of msgs.
 func (msgs Messages) SettingsEmpty() string { return msgs.text(textSettingsEmpty) }
 
 // SettingsClose says "Close"
 // in the language the app shows under cx.
-func SettingsClose(cx *core.Scope) string { return For(cx).SettingsClose() }
+func SettingsClose(cx *core.Scope) string { return textFor(cx, textSettingsClose) }
 
 // SettingsClose is the package's SettingsClose in the language of msgs.
 func (msgs Messages) SettingsClose() string { return msgs.text(textSettingsClose) }
 
 // SettingsCatGeneral says "General"
 // in the language the app shows under cx.
-func SettingsCatGeneral(cx *core.Scope) string { return For(cx).SettingsCatGeneral() }
+func SettingsCatGeneral(cx *core.Scope) string { return textFor(cx, textSettingsCatGeneral) }
 
 // SettingsCatGeneral is the package's SettingsCatGeneral in the language of msgs.
 func (msgs Messages) SettingsCatGeneral() string { return msgs.text(textSettingsCatGeneral) }
 
 // SettingsCatAppearance says "Appearance"
 // in the language the app shows under cx.
-func SettingsCatAppearance(cx *core.Scope) string { return For(cx).SettingsCatAppearance() }
+func SettingsCatAppearance(cx *core.Scope) string { return textFor(cx, textSettingsCatAppearance) }
 
 // SettingsCatAppearance is the package's SettingsCatAppearance in the language of msgs.
 func (msgs Messages) SettingsCatAppearance() string { return msgs.text(textSettingsCatAppearance) }
 
 // SettingsCatViewers says "Viewers"
 // in the language the app shows under cx.
-func SettingsCatViewers(cx *core.Scope) string { return For(cx).SettingsCatViewers() }
+func SettingsCatViewers(cx *core.Scope) string { return textFor(cx, textSettingsCatViewers) }
 
 // SettingsCatViewers is the package's SettingsCatViewers in the language of msgs.
 func (msgs Messages) SettingsCatViewers() string { return msgs.text(textSettingsCatViewers) }
 
 // SettingsCatExtensions says "Extensions"
 // in the language the app shows under cx.
-func SettingsCatExtensions(cx *core.Scope) string { return For(cx).SettingsCatExtensions() }
+func SettingsCatExtensions(cx *core.Scope) string { return textFor(cx, textSettingsCatExtensions) }
 
 // SettingsCatExtensions is the package's SettingsCatExtensions in the language of msgs.
 func (msgs Messages) SettingsCatExtensions() string { return msgs.text(textSettingsCatExtensions) }
 
 // SettingsCatPlugins says "Plugins"
 // in the language the app shows under cx.
-func SettingsCatPlugins(cx *core.Scope) string { return For(cx).SettingsCatPlugins() }
+func SettingsCatPlugins(cx *core.Scope) string { return textFor(cx, textSettingsCatPlugins) }
 
 // SettingsCatPlugins is the package's SettingsCatPlugins in the language of msgs.
 func (msgs Messages) SettingsCatPlugins() string { return msgs.text(textSettingsCatPlugins) }
 
 // SettingsGrpBehavior says "Behavior"
 // in the language the app shows under cx.
-func SettingsGrpBehavior(cx *core.Scope) string { return For(cx).SettingsGrpBehavior() }
+func SettingsGrpBehavior(cx *core.Scope) string { return textFor(cx, textSettingsGrpBehavior) }
 
 // SettingsGrpBehavior is the package's SettingsGrpBehavior in the language of msgs.
 func (msgs Messages) SettingsGrpBehavior() string { return msgs.text(textSettingsGrpBehavior) }
 
 // SettingsGrpStartup says "Startup & Tray"
 // in the language the app shows under cx.
-func SettingsGrpStartup(cx *core.Scope) string { return For(cx).SettingsGrpStartup() }
+func SettingsGrpStartup(cx *core.Scope) string { return textFor(cx, textSettingsGrpStartup) }
 
 // SettingsGrpStartup is the package's SettingsGrpStartup in the language of msgs.
 func (msgs Messages) SettingsGrpStartup() string { return msgs.text(textSettingsGrpStartup) }
 
 // SettingsGrpWindow says "Window & Material"
 // in the language the app shows under cx.
-func SettingsGrpWindow(cx *core.Scope) string { return For(cx).SettingsGrpWindow() }
+func SettingsGrpWindow(cx *core.Scope) string { return textFor(cx, textSettingsGrpWindow) }
 
 // SettingsGrpWindow is the package's SettingsGrpWindow in the language of msgs.
 func (msgs Messages) SettingsGrpWindow() string { return msgs.text(textSettingsGrpWindow) }
 
 // SettingsGrpLocale says "Language & Theme"
 // in the language the app shows under cx.
-func SettingsGrpLocale(cx *core.Scope) string { return For(cx).SettingsGrpLocale() }
+func SettingsGrpLocale(cx *core.Scope) string { return textFor(cx, textSettingsGrpLocale) }
 
 // SettingsGrpLocale is the package's SettingsGrpLocale in the language of msgs.
 func (msgs Messages) SettingsGrpLocale() string { return msgs.text(textSettingsGrpLocale) }
 
 // SettingsGrpText says "Text & Code Viewer"
 // in the language the app shows under cx.
-func SettingsGrpText(cx *core.Scope) string { return For(cx).SettingsGrpText() }
+func SettingsGrpText(cx *core.Scope) string { return textFor(cx, textSettingsGrpText) }
 
 // SettingsGrpText is the package's SettingsGrpText in the language of msgs.
 func (msgs Messages) SettingsGrpText() string { return msgs.text(textSettingsGrpText) }
 
 // SettingsGrpMarkdown says "Markdown Viewer"
 // in the language the app shows under cx.
-func SettingsGrpMarkdown(cx *core.Scope) string { return For(cx).SettingsGrpMarkdown() }
+func SettingsGrpMarkdown(cx *core.Scope) string { return textFor(cx, textSettingsGrpMarkdown) }
 
 // SettingsGrpMarkdown is the package's SettingsGrpMarkdown in the language of msgs.
 func (msgs Messages) SettingsGrpMarkdown() string { return msgs.text(textSettingsGrpMarkdown) }
 
 // SettingsGrpImage says "Image Viewer"
 // in the language the app shows under cx.
-func SettingsGrpImage(cx *core.Scope) string { return For(cx).SettingsGrpImage() }
+func SettingsGrpImage(cx *core.Scope) string { return textFor(cx, textSettingsGrpImage) }
 
 // SettingsGrpImage is the package's SettingsGrpImage in the language of msgs.
 func (msgs Messages) SettingsGrpImage() string { return msgs.text(textSettingsGrpImage) }
 
 // SettingsGrpMedia says "Audio & Video Viewer"
 // in the language the app shows under cx.
-func SettingsGrpMedia(cx *core.Scope) string { return For(cx).SettingsGrpMedia() }
+func SettingsGrpMedia(cx *core.Scope) string { return textFor(cx, textSettingsGrpMedia) }
 
 // SettingsGrpMedia is the package's SettingsGrpMedia in the language of msgs.
 func (msgs Messages) SettingsGrpMedia() string { return msgs.text(textSettingsGrpMedia) }
 
 // SettingsGrpFont says "Font Viewer"
 // in the language the app shows under cx.
-func SettingsGrpFont(cx *core.Scope) string { return For(cx).SettingsGrpFont() }
+func SettingsGrpFont(cx *core.Scope) string { return textFor(cx, textSettingsGrpFont) }
 
 // SettingsGrpFont is the package's SettingsGrpFont in the language of msgs.
 func (msgs Messages) SettingsGrpFont() string { return msgs.text(textSettingsGrpFont) }
 
 // SettingsGrpFilterMode says "Extension Filter"
 // in the language the app shows under cx.
-func SettingsGrpFilterMode(cx *core.Scope) string { return For(cx).SettingsGrpFilterMode() }
+func SettingsGrpFilterMode(cx *core.Scope) string { return textFor(cx, textSettingsGrpFilterMode) }
 
 // SettingsGrpFilterMode is the package's SettingsGrpFilterMode in the language of msgs.
 func (msgs Messages) SettingsGrpFilterMode() string { return msgs.text(textSettingsGrpFilterMode) }
 
 // SettingsGrpFilterLists says "Allowed & Blocked Lists"
 // in the language the app shows under cx.
-func SettingsGrpFilterLists(cx *core.Scope) string { return For(cx).SettingsGrpFilterLists() }
+func SettingsGrpFilterLists(cx *core.Scope) string { return textFor(cx, textSettingsGrpFilterLists) }
 
 // SettingsGrpFilterLists is the package's SettingsGrpFilterLists in the language of msgs.
 func (msgs Messages) SettingsGrpFilterLists() string { return msgs.text(textSettingsGrpFilterLists) }
@@ -2025,7 +1195,7 @@ func (msgs Messages) SettingsGrpFilterLists() string { return msgs.text(textSett
 // SettingsGrpRegisteredPlugins says "Registered Viewers"
 // in the language the app shows under cx.
 func SettingsGrpRegisteredPlugins(cx *core.Scope) string {
-	return For(cx).SettingsGrpRegisteredPlugins()
+	return textFor(cx, textSettingsGrpRegisteredPlugins)
 }
 
 // SettingsGrpRegisteredPlugins is the package's SettingsGrpRegisteredPlugins in the language of msgs.
@@ -2035,14 +1205,16 @@ func (msgs Messages) SettingsGrpRegisteredPlugins() string {
 
 // SettingsShowTrayIcon says "Show tray icon"
 // in the language the app shows under cx.
-func SettingsShowTrayIcon(cx *core.Scope) string { return For(cx).SettingsShowTrayIcon() }
+func SettingsShowTrayIcon(cx *core.Scope) string { return textFor(cx, textSettingsShowTrayIcon) }
 
 // SettingsShowTrayIcon is the package's SettingsShowTrayIcon in the language of msgs.
 func (msgs Messages) SettingsShowTrayIcon() string { return msgs.text(textSettingsShowTrayIcon) }
 
 // SettingsShowTrayIconDesc says "Keep an icon in the system notification area."
 // in the language the app shows under cx.
-func SettingsShowTrayIconDesc(cx *core.Scope) string { return For(cx).SettingsShowTrayIconDesc() }
+func SettingsShowTrayIconDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsShowTrayIconDesc)
+}
 
 // SettingsShowTrayIconDesc is the package's SettingsShowTrayIconDesc in the language of msgs.
 func (msgs Messages) SettingsShowTrayIconDesc() string {
@@ -2051,14 +1223,16 @@ func (msgs Messages) SettingsShowTrayIconDesc() string {
 
 // SettingsRunAtStartup says "Run at login"
 // in the language the app shows under cx.
-func SettingsRunAtStartup(cx *core.Scope) string { return For(cx).SettingsRunAtStartup() }
+func SettingsRunAtStartup(cx *core.Scope) string { return textFor(cx, textSettingsRunAtStartup) }
 
 // SettingsRunAtStartup is the package's SettingsRunAtStartup in the language of msgs.
 func (msgs Messages) SettingsRunAtStartup() string { return msgs.text(textSettingsRunAtStartup) }
 
 // SettingsRunAtStartupDesc says "Start NSGook automatically when you sign in."
 // in the language the app shows under cx.
-func SettingsRunAtStartupDesc(cx *core.Scope) string { return For(cx).SettingsRunAtStartupDesc() }
+func SettingsRunAtStartupDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsRunAtStartupDesc)
+}
 
 // SettingsRunAtStartupDesc is the package's SettingsRunAtStartupDesc in the language of msgs.
 func (msgs Messages) SettingsRunAtStartupDesc() string {
@@ -2067,7 +1241,9 @@ func (msgs Messages) SettingsRunAtStartupDesc() string {
 
 // SettingsCloseOnLostFocus says "Close when focus lost"
 // in the language the app shows under cx.
-func SettingsCloseOnLostFocus(cx *core.Scope) string { return For(cx).SettingsCloseOnLostFocus() }
+func SettingsCloseOnLostFocus(cx *core.Scope) string {
+	return textFor(cx, textSettingsCloseOnLostFocus)
+}
 
 // SettingsCloseOnLostFocus is the package's SettingsCloseOnLostFocus in the language of msgs.
 func (msgs Messages) SettingsCloseOnLostFocus() string {
@@ -2077,7 +1253,7 @@ func (msgs Messages) SettingsCloseOnLostFocus() string {
 // SettingsCloseOnLostFocusDesc says "Automatically close the unpinned preview window when another app takes focus."
 // in the language the app shows under cx.
 func SettingsCloseOnLostFocusDesc(cx *core.Scope) string {
-	return For(cx).SettingsCloseOnLostFocusDesc()
+	return textFor(cx, textSettingsCloseOnLostFocusDesc)
 }
 
 // SettingsCloseOnLostFocusDesc is the package's SettingsCloseOnLostFocusDesc in the language of msgs.
@@ -2087,7 +1263,9 @@ func (msgs Messages) SettingsCloseOnLostFocusDesc() string {
 
 // SettingsAutoCloseHolding says "Close on Space release (hold ≥ 750 ms)"
 // in the language the app shows under cx.
-func SettingsAutoCloseHolding(cx *core.Scope) string { return For(cx).SettingsAutoCloseHolding() }
+func SettingsAutoCloseHolding(cx *core.Scope) string {
+	return textFor(cx, textSettingsAutoCloseHolding)
+}
 
 // SettingsAutoCloseHolding is the package's SettingsAutoCloseHolding in the language of msgs.
 func (msgs Messages) SettingsAutoCloseHolding() string {
@@ -2097,7 +1275,7 @@ func (msgs Messages) SettingsAutoCloseHolding() string {
 // SettingsAutoCloseHoldingDesc says "Hold Space to peek at a file and release to close."
 // in the language the app shows under cx.
 func SettingsAutoCloseHoldingDesc(cx *core.Scope) string {
-	return For(cx).SettingsAutoCloseHoldingDesc()
+	return textFor(cx, textSettingsAutoCloseHoldingDesc)
 }
 
 // SettingsAutoCloseHoldingDesc is the package's SettingsAutoCloseHoldingDesc in the language of msgs.
@@ -2107,42 +1285,44 @@ func (msgs Messages) SettingsAutoCloseHoldingDesc() string {
 
 // SettingsFocusOnOpen says "Focus preview window on open"
 // in the language the app shows under cx.
-func SettingsFocusOnOpen(cx *core.Scope) string { return For(cx).SettingsFocusOnOpen() }
+func SettingsFocusOnOpen(cx *core.Scope) string { return textFor(cx, textSettingsFocusOnOpen) }
 
 // SettingsFocusOnOpen is the package's SettingsFocusOnOpen in the language of msgs.
 func (msgs Messages) SettingsFocusOnOpen() string { return msgs.text(textSettingsFocusOnOpen) }
 
 // SettingsFocusOnOpenDesc says "Activate the preview window instead of keeping focus in the file manager."
 // in the language the app shows under cx.
-func SettingsFocusOnOpenDesc(cx *core.Scope) string { return For(cx).SettingsFocusOnOpenDesc() }
+func SettingsFocusOnOpenDesc(cx *core.Scope) string { return textFor(cx, textSettingsFocusOnOpenDesc) }
 
 // SettingsFocusOnOpenDesc is the package's SettingsFocusOnOpenDesc in the language of msgs.
 func (msgs Messages) SettingsFocusOnOpenDesc() string { return msgs.text(textSettingsFocusOnOpenDesc) }
 
 // SettingsTopmost says "Always on top by default"
 // in the language the app shows under cx.
-func SettingsTopmost(cx *core.Scope) string { return For(cx).SettingsTopmost() }
+func SettingsTopmost(cx *core.Scope) string { return textFor(cx, textSettingsTopmost) }
 
 // SettingsTopmost is the package's SettingsTopmost in the language of msgs.
 func (msgs Messages) SettingsTopmost() string { return msgs.text(textSettingsTopmost) }
 
 // SettingsTopmostDesc says "Keep new preview windows above other windows."
 // in the language the app shows under cx.
-func SettingsTopmostDesc(cx *core.Scope) string { return For(cx).SettingsTopmostDesc() }
+func SettingsTopmostDesc(cx *core.Scope) string { return textFor(cx, textSettingsTopmostDesc) }
 
 // SettingsTopmostDesc is the package's SettingsTopmostDesc in the language of msgs.
 func (msgs Messages) SettingsTopmostDesc() string { return msgs.text(textSettingsTopmostDesc) }
 
 // SettingsShowInTaskbar says "Show preview window in taskbar"
 // in the language the app shows under cx.
-func SettingsShowInTaskbar(cx *core.Scope) string { return For(cx).SettingsShowInTaskbar() }
+func SettingsShowInTaskbar(cx *core.Scope) string { return textFor(cx, textSettingsShowInTaskbar) }
 
 // SettingsShowInTaskbar is the package's SettingsShowInTaskbar in the language of msgs.
 func (msgs Messages) SettingsShowInTaskbar() string { return msgs.text(textSettingsShowInTaskbar) }
 
 // SettingsShowInTaskbarDesc says "Display the preview window in the taskbar and window switcher."
 // in the language the app shows under cx.
-func SettingsShowInTaskbarDesc(cx *core.Scope) string { return For(cx).SettingsShowInTaskbarDesc() }
+func SettingsShowInTaskbarDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsShowInTaskbarDesc)
+}
 
 // SettingsShowInTaskbarDesc is the package's SettingsShowInTaskbarDesc in the language of msgs.
 func (msgs Messages) SettingsShowInTaskbarDesc() string {
@@ -2151,42 +1331,44 @@ func (msgs Messages) SettingsShowInTaskbarDesc() string {
 
 // SettingsShowReload says "Show Reload button in title bar"
 // in the language the app shows under cx.
-func SettingsShowReload(cx *core.Scope) string { return For(cx).SettingsShowReload() }
+func SettingsShowReload(cx *core.Scope) string { return textFor(cx, textSettingsShowReload) }
 
 // SettingsShowReload is the package's SettingsShowReload in the language of msgs.
 func (msgs Messages) SettingsShowReload() string { return msgs.text(textSettingsShowReload) }
 
 // SettingsShowReloadDesc says "Add a dedicated reload button next to the Open action."
 // in the language the app shows under cx.
-func SettingsShowReloadDesc(cx *core.Scope) string { return For(cx).SettingsShowReloadDesc() }
+func SettingsShowReloadDesc(cx *core.Scope) string { return textFor(cx, textSettingsShowReloadDesc) }
 
 // SettingsShowReloadDesc is the package's SettingsShowReloadDesc in the language of msgs.
 func (msgs Messages) SettingsShowReloadDesc() string { return msgs.text(textSettingsShowReloadDesc) }
 
 // SettingsAutoReload says "Auto-reload on file change"
 // in the language the app shows under cx.
-func SettingsAutoReload(cx *core.Scope) string { return For(cx).SettingsAutoReload() }
+func SettingsAutoReload(cx *core.Scope) string { return textFor(cx, textSettingsAutoReload) }
 
 // SettingsAutoReload is the package's SettingsAutoReload in the language of msgs.
 func (msgs Messages) SettingsAutoReload() string { return msgs.text(textSettingsAutoReload) }
 
 // SettingsAutoReloadDesc says "Refresh the preview automatically when the file changes on disk."
 // in the language the app shows under cx.
-func SettingsAutoReloadDesc(cx *core.Scope) string { return For(cx).SettingsAutoReloadDesc() }
+func SettingsAutoReloadDesc(cx *core.Scope) string { return textFor(cx, textSettingsAutoReloadDesc) }
 
 // SettingsAutoReloadDesc is the package's SettingsAutoReloadDesc in the language of msgs.
 func (msgs Messages) SettingsAutoReloadDesc() string { return msgs.text(textSettingsAutoReloadDesc) }
 
 // SettingsUseTransparency says "Translucent backdrop"
 // in the language the app shows under cx.
-func SettingsUseTransparency(cx *core.Scope) string { return For(cx).SettingsUseTransparency() }
+func SettingsUseTransparency(cx *core.Scope) string { return textFor(cx, textSettingsUseTransparency) }
 
 // SettingsUseTransparency is the package's SettingsUseTransparency in the language of msgs.
 func (msgs Messages) SettingsUseTransparency() string { return msgs.text(textSettingsUseTransparency) }
 
 // SettingsUseTransparencyDesc says "Use system Acrylic/Mica translucency behind the preview window when supported."
 // in the language the app shows under cx.
-func SettingsUseTransparencyDesc(cx *core.Scope) string { return For(cx).SettingsUseTransparencyDesc() }
+func SettingsUseTransparencyDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsUseTransparencyDesc)
+}
 
 // SettingsUseTransparencyDesc is the package's SettingsUseTransparencyDesc in the language of msgs.
 func (msgs Messages) SettingsUseTransparencyDesc() string {
@@ -2195,133 +1377,135 @@ func (msgs Messages) SettingsUseTransparencyDesc() string {
 
 // SettingsBackdrop says "Backdrop style"
 // in the language the app shows under cx.
-func SettingsBackdrop(cx *core.Scope) string { return For(cx).SettingsBackdrop() }
+func SettingsBackdrop(cx *core.Scope) string { return textFor(cx, textSettingsBackdrop) }
 
 // SettingsBackdrop is the package's SettingsBackdrop in the language of msgs.
 func (msgs Messages) SettingsBackdrop() string { return msgs.text(textSettingsBackdrop) }
 
 // SettingsBackdropDesc says "Choose the window backdrop material on Windows 11/10."
 // in the language the app shows under cx.
-func SettingsBackdropDesc(cx *core.Scope) string { return For(cx).SettingsBackdropDesc() }
+func SettingsBackdropDesc(cx *core.Scope) string { return textFor(cx, textSettingsBackdropDesc) }
 
 // SettingsBackdropDesc is the package's SettingsBackdropDesc in the language of msgs.
 func (msgs Messages) SettingsBackdropDesc() string { return msgs.text(textSettingsBackdropDesc) }
 
 // BackdropAuto says "Auto"
 // in the language the app shows under cx.
-func BackdropAuto(cx *core.Scope) string { return For(cx).BackdropAuto() }
+func BackdropAuto(cx *core.Scope) string { return textFor(cx, textBackdropAuto) }
 
 // BackdropAuto is the package's BackdropAuto in the language of msgs.
 func (msgs Messages) BackdropAuto() string { return msgs.text(textBackdropAuto) }
 
 // BackdropNone says "Solid (None)"
 // in the language the app shows under cx.
-func BackdropNone(cx *core.Scope) string { return For(cx).BackdropNone() }
+func BackdropNone(cx *core.Scope) string { return textFor(cx, textBackdropNone) }
 
 // BackdropNone is the package's BackdropNone in the language of msgs.
 func (msgs Messages) BackdropNone() string { return msgs.text(textBackdropNone) }
 
 // BackdropMica says "Mica"
 // in the language the app shows under cx.
-func BackdropMica(cx *core.Scope) string { return For(cx).BackdropMica() }
+func BackdropMica(cx *core.Scope) string { return textFor(cx, textBackdropMica) }
 
 // BackdropMica is the package's BackdropMica in the language of msgs.
 func (msgs Messages) BackdropMica() string { return msgs.text(textBackdropMica) }
 
 // BackdropAcrylic says "Acrylic"
 // in the language the app shows under cx.
-func BackdropAcrylic(cx *core.Scope) string { return For(cx).BackdropAcrylic() }
+func BackdropAcrylic(cx *core.Scope) string { return textFor(cx, textBackdropAcrylic) }
 
 // BackdropAcrylic is the package's BackdropAcrylic in the language of msgs.
 func (msgs Messages) BackdropAcrylic() string { return msgs.text(textBackdropAcrylic) }
 
 // BackdropTabbed says "Mica Alt (Tabbed)"
 // in the language the app shows under cx.
-func BackdropTabbed(cx *core.Scope) string { return For(cx).BackdropTabbed() }
+func BackdropTabbed(cx *core.Scope) string { return textFor(cx, textBackdropTabbed) }
 
 // BackdropTabbed is the package's BackdropTabbed in the language of msgs.
 func (msgs Messages) BackdropTabbed() string { return msgs.text(textBackdropTabbed) }
 
 // SettingsTheme says "Theme"
 // in the language the app shows under cx.
-func SettingsTheme(cx *core.Scope) string { return For(cx).SettingsTheme() }
+func SettingsTheme(cx *core.Scope) string { return textFor(cx, textSettingsTheme) }
 
 // SettingsTheme is the package's SettingsTheme in the language of msgs.
 func (msgs Messages) SettingsTheme() string { return msgs.text(textSettingsTheme) }
 
 // SettingsThemeDesc says "Follow the system appearance or force light or dark mode."
 // in the language the app shows under cx.
-func SettingsThemeDesc(cx *core.Scope) string { return For(cx).SettingsThemeDesc() }
+func SettingsThemeDesc(cx *core.Scope) string { return textFor(cx, textSettingsThemeDesc) }
 
 // SettingsThemeDesc is the package's SettingsThemeDesc in the language of msgs.
 func (msgs Messages) SettingsThemeDesc() string { return msgs.text(textSettingsThemeDesc) }
 
 // ThemeSystem says "Follow system"
 // in the language the app shows under cx.
-func ThemeSystem(cx *core.Scope) string { return For(cx).ThemeSystem() }
+func ThemeSystem(cx *core.Scope) string { return textFor(cx, textThemeSystem) }
 
 // ThemeSystem is the package's ThemeSystem in the language of msgs.
 func (msgs Messages) ThemeSystem() string { return msgs.text(textThemeSystem) }
 
 // ThemeLight says "Light"
 // in the language the app shows under cx.
-func ThemeLight(cx *core.Scope) string { return For(cx).ThemeLight() }
+func ThemeLight(cx *core.Scope) string { return textFor(cx, textThemeLight) }
 
 // ThemeLight is the package's ThemeLight in the language of msgs.
 func (msgs Messages) ThemeLight() string { return msgs.text(textThemeLight) }
 
 // ThemeDark says "Dark"
 // in the language the app shows under cx.
-func ThemeDark(cx *core.Scope) string { return For(cx).ThemeDark() }
+func ThemeDark(cx *core.Scope) string { return textFor(cx, textThemeDark) }
 
 // ThemeDark is the package's ThemeDark in the language of msgs.
 func (msgs Messages) ThemeDark() string { return msgs.text(textThemeDark) }
 
 // SettingsLanguage says "Language"
 // in the language the app shows under cx.
-func SettingsLanguage(cx *core.Scope) string { return For(cx).SettingsLanguage() }
+func SettingsLanguage(cx *core.Scope) string { return textFor(cx, textSettingsLanguage) }
 
 // SettingsLanguage is the package's SettingsLanguage in the language of msgs.
 func (msgs Messages) SettingsLanguage() string { return msgs.text(textSettingsLanguage) }
 
 // SettingsLanguageDesc says "Display language for menus, settings, and viewer controls."
 // in the language the app shows under cx.
-func SettingsLanguageDesc(cx *core.Scope) string { return For(cx).SettingsLanguageDesc() }
+func SettingsLanguageDesc(cx *core.Scope) string { return textFor(cx, textSettingsLanguageDesc) }
 
 // SettingsLanguageDesc is the package's SettingsLanguageDesc in the language of msgs.
 func (msgs Messages) SettingsLanguageDesc() string { return msgs.text(textSettingsLanguageDesc) }
 
 // LangSystem says "Follow system"
 // in the language the app shows under cx.
-func LangSystem(cx *core.Scope) string { return For(cx).LangSystem() }
+func LangSystem(cx *core.Scope) string { return textFor(cx, textLangSystem) }
 
 // LangSystem is the package's LangSystem in the language of msgs.
 func (msgs Messages) LangSystem() string { return msgs.text(textLangSystem) }
 
 // LangEnglish says "English"
 // in the language the app shows under cx.
-func LangEnglish(cx *core.Scope) string { return For(cx).LangEnglish() }
+func LangEnglish(cx *core.Scope) string { return textFor(cx, textLangEnglish) }
 
 // LangEnglish is the package's LangEnglish in the language of msgs.
 func (msgs Messages) LangEnglish() string { return msgs.text(textLangEnglish) }
 
 // LangChinese says "简体中文"
 // in the language the app shows under cx.
-func LangChinese(cx *core.Scope) string { return For(cx).LangChinese() }
+func LangChinese(cx *core.Scope) string { return textFor(cx, textLangChinese) }
 
 // LangChinese is the package's LangChinese in the language of msgs.
 func (msgs Messages) LangChinese() string { return msgs.text(textLangChinese) }
 
 // SettingsShowLineNumbers says "Show line numbers"
 // in the language the app shows under cx.
-func SettingsShowLineNumbers(cx *core.Scope) string { return For(cx).SettingsShowLineNumbers() }
+func SettingsShowLineNumbers(cx *core.Scope) string { return textFor(cx, textSettingsShowLineNumbers) }
 
 // SettingsShowLineNumbers is the package's SettingsShowLineNumbers in the language of msgs.
 func (msgs Messages) SettingsShowLineNumbers() string { return msgs.text(textSettingsShowLineNumbers) }
 
 // SettingsShowLineNumbersDesc says "Display line numbers in the text and code viewer (Alt+L)."
 // in the language the app shows under cx.
-func SettingsShowLineNumbersDesc(cx *core.Scope) string { return For(cx).SettingsShowLineNumbersDesc() }
+func SettingsShowLineNumbersDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsShowLineNumbersDesc)
+}
 
 // SettingsShowLineNumbersDesc is the package's SettingsShowLineNumbersDesc in the language of msgs.
 func (msgs Messages) SettingsShowLineNumbersDesc() string {
@@ -2330,28 +1514,30 @@ func (msgs Messages) SettingsShowLineNumbersDesc() string {
 
 // SettingsWordWrap says "Word wrap"
 // in the language the app shows under cx.
-func SettingsWordWrap(cx *core.Scope) string { return For(cx).SettingsWordWrap() }
+func SettingsWordWrap(cx *core.Scope) string { return textFor(cx, textSettingsWordWrap) }
 
 // SettingsWordWrap is the package's SettingsWordWrap in the language of msgs.
 func (msgs Messages) SettingsWordWrap() string { return msgs.text(textSettingsWordWrap) }
 
 // SettingsWordWrapDesc says "Wrap long lines to fit the window width (Alt+Z)."
 // in the language the app shows under cx.
-func SettingsWordWrapDesc(cx *core.Scope) string { return For(cx).SettingsWordWrapDesc() }
+func SettingsWordWrapDesc(cx *core.Scope) string { return textFor(cx, textSettingsWordWrapDesc) }
 
 // SettingsWordWrapDesc is the package's SettingsWordWrapDesc in the language of msgs.
 func (msgs Messages) SettingsWordWrapDesc() string { return msgs.text(textSettingsWordWrapDesc) }
 
 // SettingsTextFontSize says "Editor font size"
 // in the language the app shows under cx.
-func SettingsTextFontSize(cx *core.Scope) string { return For(cx).SettingsTextFontSize() }
+func SettingsTextFontSize(cx *core.Scope) string { return textFor(cx, textSettingsTextFontSize) }
 
 // SettingsTextFontSize is the package's SettingsTextFontSize in the language of msgs.
 func (msgs Messages) SettingsTextFontSize() string { return msgs.text(textSettingsTextFontSize) }
 
 // SettingsTextFontSizeDesc says "Font size in points for plain text and code previews."
 // in the language the app shows under cx.
-func SettingsTextFontSizeDesc(cx *core.Scope) string { return For(cx).SettingsTextFontSizeDesc() }
+func SettingsTextFontSizeDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsTextFontSizeDesc)
+}
 
 // SettingsTextFontSizeDesc is the package's SettingsTextFontSizeDesc in the language of msgs.
 func (msgs Messages) SettingsTextFontSizeDesc() string {
@@ -2360,28 +1546,30 @@ func (msgs Messages) SettingsTextFontSizeDesc() string {
 
 // SettingsMarkdownToc says "Show table of contents"
 // in the language the app shows under cx.
-func SettingsMarkdownToc(cx *core.Scope) string { return For(cx).SettingsMarkdownToc() }
+func SettingsMarkdownToc(cx *core.Scope) string { return textFor(cx, textSettingsMarkdownToc) }
 
 // SettingsMarkdownToc is the package's SettingsMarkdownToc in the language of msgs.
 func (msgs Messages) SettingsMarkdownToc() string { return msgs.text(textSettingsMarkdownToc) }
 
 // SettingsMarkdownTocDesc says "Display the heading outline sidebar when opening Markdown files (Ctrl+Shift+L)."
 // in the language the app shows under cx.
-func SettingsMarkdownTocDesc(cx *core.Scope) string { return For(cx).SettingsMarkdownTocDesc() }
+func SettingsMarkdownTocDesc(cx *core.Scope) string { return textFor(cx, textSettingsMarkdownTocDesc) }
 
 // SettingsMarkdownTocDesc is the package's SettingsMarkdownTocDesc in the language of msgs.
 func (msgs Messages) SettingsMarkdownTocDesc() string { return msgs.text(textSettingsMarkdownTocDesc) }
 
 // SettingsImageCheckered says "Checkered transparency grid"
 // in the language the app shows under cx.
-func SettingsImageCheckered(cx *core.Scope) string { return For(cx).SettingsImageCheckered() }
+func SettingsImageCheckered(cx *core.Scope) string { return textFor(cx, textSettingsImageCheckered) }
 
 // SettingsImageCheckered is the package's SettingsImageCheckered in the language of msgs.
 func (msgs Messages) SettingsImageCheckered() string { return msgs.text(textSettingsImageCheckered) }
 
 // SettingsImageCheckeredDesc says "Show a checkerboard behind transparent images."
 // in the language the app shows under cx.
-func SettingsImageCheckeredDesc(cx *core.Scope) string { return For(cx).SettingsImageCheckeredDesc() }
+func SettingsImageCheckeredDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsImageCheckeredDesc)
+}
 
 // SettingsImageCheckeredDesc is the package's SettingsImageCheckeredDesc in the language of msgs.
 func (msgs Messages) SettingsImageCheckeredDesc() string {
@@ -2390,14 +1578,16 @@ func (msgs Messages) SettingsImageCheckeredDesc() string {
 
 // SettingsRenderSvgWeb says "Render SVG in web engine"
 // in the language the app shows under cx.
-func SettingsRenderSvgWeb(cx *core.Scope) string { return For(cx).SettingsRenderSvgWeb() }
+func SettingsRenderSvgWeb(cx *core.Scope) string { return textFor(cx, textSettingsRenderSvgWeb) }
 
 // SettingsRenderSvgWeb is the package's SettingsRenderSvgWeb in the language of msgs.
 func (msgs Messages) SettingsRenderSvgWeb() string { return msgs.text(textSettingsRenderSvgWeb) }
 
 // SettingsRenderSvgWebDesc says "Use the platform WebView when available for crisp interactive SVG previews."
 // in the language the app shows under cx.
-func SettingsRenderSvgWebDesc(cx *core.Scope) string { return For(cx).SettingsRenderSvgWebDesc() }
+func SettingsRenderSvgWebDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsRenderSvgWebDesc)
+}
 
 // SettingsRenderSvgWebDesc is the package's SettingsRenderSvgWebDesc in the language of msgs.
 func (msgs Messages) SettingsRenderSvgWebDesc() string {
@@ -2406,70 +1596,72 @@ func (msgs Messages) SettingsRenderSvgWebDesc() string {
 
 // SettingsVideoLoop says "Loop playback"
 // in the language the app shows under cx.
-func SettingsVideoLoop(cx *core.Scope) string { return For(cx).SettingsVideoLoop() }
+func SettingsVideoLoop(cx *core.Scope) string { return textFor(cx, textSettingsVideoLoop) }
 
 // SettingsVideoLoop is the package's SettingsVideoLoop in the language of msgs.
 func (msgs Messages) SettingsVideoLoop() string { return msgs.text(textSettingsVideoLoop) }
 
 // SettingsVideoLoopDesc says "Restart video and audio playback automatically at the end."
 // in the language the app shows under cx.
-func SettingsVideoLoopDesc(cx *core.Scope) string { return For(cx).SettingsVideoLoopDesc() }
+func SettingsVideoLoopDesc(cx *core.Scope) string { return textFor(cx, textSettingsVideoLoopDesc) }
 
 // SettingsVideoLoopDesc is the package's SettingsVideoLoopDesc in the language of msgs.
 func (msgs Messages) SettingsVideoLoopDesc() string { return msgs.text(textSettingsVideoLoopDesc) }
 
 // SettingsVideoVolume says "Default volume"
 // in the language the app shows under cx.
-func SettingsVideoVolume(cx *core.Scope) string { return For(cx).SettingsVideoVolume() }
+func SettingsVideoVolume(cx *core.Scope) string { return textFor(cx, textSettingsVideoVolume) }
 
 // SettingsVideoVolume is the package's SettingsVideoVolume in the language of msgs.
 func (msgs Messages) SettingsVideoVolume() string { return msgs.text(textSettingsVideoVolume) }
 
 // SettingsVideoVolumeDesc says "Initial volume percentage for media playback."
 // in the language the app shows under cx.
-func SettingsVideoVolumeDesc(cx *core.Scope) string { return For(cx).SettingsVideoVolumeDesc() }
+func SettingsVideoVolumeDesc(cx *core.Scope) string { return textFor(cx, textSettingsVideoVolumeDesc) }
 
 // SettingsVideoVolumeDesc is the package's SettingsVideoVolumeDesc in the language of msgs.
 func (msgs Messages) SettingsVideoVolumeDesc() string { return msgs.text(textSettingsVideoVolumeDesc) }
 
 // SettingsFontMode says "Default font preview mode"
 // in the language the app shows under cx.
-func SettingsFontMode(cx *core.Scope) string { return For(cx).SettingsFontMode() }
+func SettingsFontMode(cx *core.Scope) string { return textFor(cx, textSettingsFontMode) }
 
 // SettingsFontMode is the package's SettingsFontMode in the language of msgs.
 func (msgs Messages) SettingsFontMode() string { return msgs.text(textSettingsFontMode) }
 
 // SettingsFontModeDesc says "Choose specimen pangrams or glyph grid on open."
 // in the language the app shows under cx.
-func SettingsFontModeDesc(cx *core.Scope) string { return For(cx).SettingsFontModeDesc() }
+func SettingsFontModeDesc(cx *core.Scope) string { return textFor(cx, textSettingsFontModeDesc) }
 
 // SettingsFontModeDesc is the package's SettingsFontModeDesc in the language of msgs.
 func (msgs Messages) SettingsFontModeDesc() string { return msgs.text(textSettingsFontModeDesc) }
 
 // FontModePangram says "Specimen"
 // in the language the app shows under cx.
-func FontModePangram(cx *core.Scope) string { return For(cx).FontModePangram() }
+func FontModePangram(cx *core.Scope) string { return textFor(cx, textFontModePangram) }
 
 // FontModePangram is the package's FontModePangram in the language of msgs.
 func (msgs Messages) FontModePangram() string { return msgs.text(textFontModePangram) }
 
 // FontModeGlyphs says "Glyph Grid"
 // in the language the app shows under cx.
-func FontModeGlyphs(cx *core.Scope) string { return For(cx).FontModeGlyphs() }
+func FontModeGlyphs(cx *core.Scope) string { return textFor(cx, textFontModeGlyphs) }
 
 // FontModeGlyphs is the package's FontModeGlyphs in the language of msgs.
 func (msgs Messages) FontModeGlyphs() string { return msgs.text(textFontModeGlyphs) }
 
 // SettingsUseAllowlist says "Allowlist mode"
 // in the language the app shows under cx.
-func SettingsUseAllowlist(cx *core.Scope) string { return For(cx).SettingsUseAllowlist() }
+func SettingsUseAllowlist(cx *core.Scope) string { return textFor(cx, textSettingsUseAllowlist) }
 
 // SettingsUseAllowlist is the package's SettingsUseAllowlist in the language of msgs.
 func (msgs Messages) SettingsUseAllowlist() string { return msgs.text(textSettingsUseAllowlist) }
 
 // SettingsUseAllowlistDesc says "When enabled, only extensions in the allowlist can be previewed. Otherwise the blocklist is used."
 // in the language the app shows under cx.
-func SettingsUseAllowlistDesc(cx *core.Scope) string { return For(cx).SettingsUseAllowlistDesc() }
+func SettingsUseAllowlistDesc(cx *core.Scope) string {
+	return textFor(cx, textSettingsUseAllowlistDesc)
+}
 
 // SettingsUseAllowlistDesc is the package's SettingsUseAllowlistDesc in the language of msgs.
 func (msgs Messages) SettingsUseAllowlistDesc() string {
@@ -2478,56 +1670,56 @@ func (msgs Messages) SettingsUseAllowlistDesc() string {
 
 // SettingsAllowlist says "Allowed extensions"
 // in the language the app shows under cx.
-func SettingsAllowlist(cx *core.Scope) string { return For(cx).SettingsAllowlist() }
+func SettingsAllowlist(cx *core.Scope) string { return textFor(cx, textSettingsAllowlist) }
 
 // SettingsAllowlist is the package's SettingsAllowlist in the language of msgs.
 func (msgs Messages) SettingsAllowlist() string { return msgs.text(textSettingsAllowlist) }
 
 // SettingsAllowlistDesc says "Comma or semicolon separated extensions (e.g. .txt, .md, .png)."
 // in the language the app shows under cx.
-func SettingsAllowlistDesc(cx *core.Scope) string { return For(cx).SettingsAllowlistDesc() }
+func SettingsAllowlistDesc(cx *core.Scope) string { return textFor(cx, textSettingsAllowlistDesc) }
 
 // SettingsAllowlistDesc is the package's SettingsAllowlistDesc in the language of msgs.
 func (msgs Messages) SettingsAllowlistDesc() string { return msgs.text(textSettingsAllowlistDesc) }
 
 // SettingsBlocklist says "Blocked extensions"
 // in the language the app shows under cx.
-func SettingsBlocklist(cx *core.Scope) string { return For(cx).SettingsBlocklist() }
+func SettingsBlocklist(cx *core.Scope) string { return textFor(cx, textSettingsBlocklist) }
 
 // SettingsBlocklist is the package's SettingsBlocklist in the language of msgs.
 func (msgs Messages) SettingsBlocklist() string { return msgs.text(textSettingsBlocklist) }
 
 // SettingsBlocklistDesc says "Comma or semicolon separated extensions (e.g. .insv)."
 // in the language the app shows under cx.
-func SettingsBlocklistDesc(cx *core.Scope) string { return For(cx).SettingsBlocklistDesc() }
+func SettingsBlocklistDesc(cx *core.Scope) string { return textFor(cx, textSettingsBlocklistDesc) }
 
 // SettingsBlocklistDesc is the package's SettingsBlocklistDesc in the language of msgs.
 func (msgs Messages) SettingsBlocklistDesc() string { return msgs.text(textSettingsBlocklistDesc) }
 
 // SettingsSaveLists says "Apply filter lists"
 // in the language the app shows under cx.
-func SettingsSaveLists(cx *core.Scope) string { return For(cx).SettingsSaveLists() }
+func SettingsSaveLists(cx *core.Scope) string { return textFor(cx, textSettingsSaveLists) }
 
 // SettingsSaveLists is the package's SettingsSaveLists in the language of msgs.
 func (msgs Messages) SettingsSaveLists() string { return msgs.text(textSettingsSaveLists) }
 
 // InfoFolder says "Folder"
 // in the language the app shows under cx.
-func InfoFolder(cx *core.Scope) string { return For(cx).InfoFolder() }
+func InfoFolder(cx *core.Scope) string { return textFor(cx, textInfoFolder) }
 
 // InfoFolder is the package's InfoFolder in the language of msgs.
 func (msgs Messages) InfoFolder() string { return msgs.text(textInfoFolder) }
 
 // InfoDrive says "Drive"
 // in the language the app shows under cx.
-func InfoDrive(cx *core.Scope) string { return For(cx).InfoDrive() }
+func InfoDrive(cx *core.Scope) string { return textFor(cx, textInfoDrive) }
 
 // InfoDrive is the package's InfoDrive in the language of msgs.
 func (msgs Messages) InfoDrive() string { return msgs.text(textInfoDrive) }
 
 // InfoFile says "File"
 // in the language the app shows under cx.
-func InfoFile(cx *core.Scope) string { return For(cx).InfoFile() }
+func InfoFile(cx *core.Scope) string { return textFor(cx, textInfoFile) }
 
 // InfoFile is the package's InfoFile in the language of msgs.
 func (msgs Messages) InfoFile() string { return msgs.text(textInfoFile) }
@@ -2602,7 +1794,7 @@ func (msgs Messages) InfoDriveSpace(free string, total string) string {
 
 // InfoCounting says "Counting items…"
 // in the language the app shows under cx.
-func InfoCounting(cx *core.Scope) string { return For(cx).InfoCounting() }
+func InfoCounting(cx *core.Scope) string { return textFor(cx, textInfoCounting) }
 
 // InfoCounting is the package's InfoCounting in the language of msgs.
 func (msgs Messages) InfoCounting() string { return msgs.text(textInfoCounting) }
@@ -2633,203 +1825,203 @@ func (msgs Messages) InfoFolderCounts(dirs string, files string) string {
 
 // InfoComputeHash says "Compute SHA-256"
 // in the language the app shows under cx.
-func InfoComputeHash(cx *core.Scope) string { return For(cx).InfoComputeHash() }
+func InfoComputeHash(cx *core.Scope) string { return textFor(cx, textInfoComputeHash) }
 
 // InfoComputeHash is the package's InfoComputeHash in the language of msgs.
 func (msgs Messages) InfoComputeHash() string { return msgs.text(textInfoComputeHash) }
 
 // InfoComputingHash says "Computing…"
 // in the language the app shows under cx.
-func InfoComputingHash(cx *core.Scope) string { return For(cx).InfoComputingHash() }
+func InfoComputingHash(cx *core.Scope) string { return textFor(cx, textInfoComputingHash) }
 
 // InfoComputingHash is the package's InfoComputingHash in the language of msgs.
 func (msgs Messages) InfoComputingHash() string { return msgs.text(textInfoComputingHash) }
 
 // InfoCopyHash says "Copy SHA-256"
 // in the language the app shows under cx.
-func InfoCopyHash(cx *core.Scope) string { return For(cx).InfoCopyHash() }
+func InfoCopyHash(cx *core.Scope) string { return textFor(cx, textInfoCopyHash) }
 
 // InfoCopyHash is the package's InfoCopyHash in the language of msgs.
 func (msgs Messages) InfoCopyHash() string { return msgs.text(textInfoCopyHash) }
 
 // InfoHashCopied says "SHA-256 copied to clipboard"
 // in the language the app shows under cx.
-func InfoHashCopied(cx *core.Scope) string { return For(cx).InfoHashCopied() }
+func InfoHashCopied(cx *core.Scope) string { return textFor(cx, textInfoHashCopied) }
 
 // InfoHashCopied is the package's InfoHashCopied in the language of msgs.
 func (msgs Messages) InfoHashCopied() string { return msgs.text(textInfoHashCopied) }
 
 // InfoKind says "Type"
 // in the language the app shows under cx.
-func InfoKind(cx *core.Scope) string { return For(cx).InfoKind() }
+func InfoKind(cx *core.Scope) string { return textFor(cx, textInfoKind) }
 
 // InfoKind is the package's InfoKind in the language of msgs.
 func (msgs Messages) InfoKind() string { return msgs.text(textInfoKind) }
 
 // InfoPermissions says "Permissions"
 // in the language the app shows under cx.
-func InfoPermissions(cx *core.Scope) string { return For(cx).InfoPermissions() }
+func InfoPermissions(cx *core.Scope) string { return textFor(cx, textInfoPermissions) }
 
 // InfoPermissions is the package's InfoPermissions in the language of msgs.
 func (msgs Messages) InfoPermissions() string { return msgs.text(textInfoPermissions) }
 
 // ViewAsText says "View as Text"
 // in the language the app shows under cx.
-func ViewAsText(cx *core.Scope) string { return For(cx).ViewAsText() }
+func ViewAsText(cx *core.Scope) string { return textFor(cx, textViewAsText) }
 
 // ViewAsText is the package's ViewAsText in the language of msgs.
 func (msgs Messages) ViewAsText() string { return msgs.text(textViewAsText) }
 
 // ViewAsHex says "View as Binary (Hex)"
 // in the language the app shows under cx.
-func ViewAsHex(cx *core.Scope) string { return For(cx).ViewAsHex() }
+func ViewAsHex(cx *core.Scope) string { return textFor(cx, textViewAsHex) }
 
 // ViewAsHex is the package's ViewAsHex in the language of msgs.
 func (msgs Messages) ViewAsHex() string { return msgs.text(textViewAsHex) }
 
 // ViewAsInfo says "View File / Media Info"
 // in the language the app shows under cx.
-func ViewAsInfo(cx *core.Scope) string { return For(cx).ViewAsInfo() }
+func ViewAsInfo(cx *core.Scope) string { return textFor(cx, textViewAsInfo) }
 
 // ViewAsInfo is the package's ViewAsInfo in the language of msgs.
 func (msgs Messages) ViewAsInfo() string { return msgs.text(textViewAsInfo) }
 
 // ImgZoomIn says "Zoom In"
 // in the language the app shows under cx.
-func ImgZoomIn(cx *core.Scope) string { return For(cx).ImgZoomIn() }
+func ImgZoomIn(cx *core.Scope) string { return textFor(cx, textImgZoomIn) }
 
 // ImgZoomIn is the package's ImgZoomIn in the language of msgs.
 func (msgs Messages) ImgZoomIn() string { return msgs.text(textImgZoomIn) }
 
 // ImgZoomOut says "Zoom Out"
 // in the language the app shows under cx.
-func ImgZoomOut(cx *core.Scope) string { return For(cx).ImgZoomOut() }
+func ImgZoomOut(cx *core.Scope) string { return textFor(cx, textImgZoomOut) }
 
 // ImgZoomOut is the package's ImgZoomOut in the language of msgs.
 func (msgs Messages) ImgZoomOut() string { return msgs.text(textImgZoomOut) }
 
 // ImgZoomFit says "Fit"
 // in the language the app shows under cx.
-func ImgZoomFit(cx *core.Scope) string { return For(cx).ImgZoomFit() }
+func ImgZoomFit(cx *core.Scope) string { return textFor(cx, textImgZoomFit) }
 
 // ImgZoomFit is the package's ImgZoomFit in the language of msgs.
 func (msgs Messages) ImgZoomFit() string { return msgs.text(textImgZoomFit) }
 
 // ImgZoomActual says "1:1"
 // in the language the app shows under cx.
-func ImgZoomActual(cx *core.Scope) string { return For(cx).ImgZoomActual() }
+func ImgZoomActual(cx *core.Scope) string { return textFor(cx, textImgZoomActual) }
 
 // ImgZoomActual is the package's ImgZoomActual in the language of msgs.
 func (msgs Messages) ImgZoomActual() string { return msgs.text(textImgZoomActual) }
 
 // ImgRotateLeft says "Rotate Left"
 // in the language the app shows under cx.
-func ImgRotateLeft(cx *core.Scope) string { return For(cx).ImgRotateLeft() }
+func ImgRotateLeft(cx *core.Scope) string { return textFor(cx, textImgRotateLeft) }
 
 // ImgRotateLeft is the package's ImgRotateLeft in the language of msgs.
 func (msgs Messages) ImgRotateLeft() string { return msgs.text(textImgRotateLeft) }
 
 // ImgRotateRight says "Rotate Right"
 // in the language the app shows under cx.
-func ImgRotateRight(cx *core.Scope) string { return For(cx).ImgRotateRight() }
+func ImgRotateRight(cx *core.Scope) string { return textFor(cx, textImgRotateRight) }
 
 // ImgRotateRight is the package's ImgRotateRight in the language of msgs.
 func (msgs Messages) ImgRotateRight() string { return msgs.text(textImgRotateRight) }
 
 // ImgFlipH says "Flip Horizontal"
 // in the language the app shows under cx.
-func ImgFlipH(cx *core.Scope) string { return For(cx).ImgFlipH() }
+func ImgFlipH(cx *core.Scope) string { return textFor(cx, textImgFlipH) }
 
 // ImgFlipH is the package's ImgFlipH in the language of msgs.
 func (msgs Messages) ImgFlipH() string { return msgs.text(textImgFlipH) }
 
 // ImgFlipV says "Flip Vertical"
 // in the language the app shows under cx.
-func ImgFlipV(cx *core.Scope) string { return For(cx).ImgFlipV() }
+func ImgFlipV(cx *core.Scope) string { return textFor(cx, textImgFlipV) }
 
 // ImgFlipV is the package's ImgFlipV in the language of msgs.
 func (msgs Messages) ImgFlipV() string { return msgs.text(textImgFlipV) }
 
 // ImgCheckerToggle says "Toggle Transparency Grid"
 // in the language the app shows under cx.
-func ImgCheckerToggle(cx *core.Scope) string { return For(cx).ImgCheckerToggle() }
+func ImgCheckerToggle(cx *core.Scope) string { return textFor(cx, textImgCheckerToggle) }
 
 // ImgCheckerToggle is the package's ImgCheckerToggle in the language of msgs.
 func (msgs Messages) ImgCheckerToggle() string { return msgs.text(textImgCheckerToggle) }
 
 // ImgCopyImage says "Copy Image"
 // in the language the app shows under cx.
-func ImgCopyImage(cx *core.Scope) string { return For(cx).ImgCopyImage() }
+func ImgCopyImage(cx *core.Scope) string { return textFor(cx, textImgCopyImage) }
 
 // ImgCopyImage is the package's ImgCopyImage in the language of msgs.
 func (msgs Messages) ImgCopyImage() string { return msgs.text(textImgCopyImage) }
 
 // ImgCopied says "Image copied to clipboard"
 // in the language the app shows under cx.
-func ImgCopied(cx *core.Scope) string { return For(cx).ImgCopied() }
+func ImgCopied(cx *core.Scope) string { return textFor(cx, textImgCopied) }
 
 // ImgCopied is the package's ImgCopied in the language of msgs.
 func (msgs Messages) ImgCopied() string { return msgs.text(textImgCopied) }
 
 // ImgMetadata says "Image Details"
 // in the language the app shows under cx.
-func ImgMetadata(cx *core.Scope) string { return For(cx).ImgMetadata() }
+func ImgMetadata(cx *core.Scope) string { return textFor(cx, textImgMetadata) }
 
 // ImgMetadata is the package's ImgMetadata in the language of msgs.
 func (msgs Messages) ImgMetadata() string { return msgs.text(textImgMetadata) }
 
 // TextToggleLineNumbers says "Line Numbers (Alt+L)"
 // in the language the app shows under cx.
-func TextToggleLineNumbers(cx *core.Scope) string { return For(cx).TextToggleLineNumbers() }
+func TextToggleLineNumbers(cx *core.Scope) string { return textFor(cx, textTextToggleLineNumbers) }
 
 // TextToggleLineNumbers is the package's TextToggleLineNumbers in the language of msgs.
 func (msgs Messages) TextToggleLineNumbers() string { return msgs.text(textTextToggleLineNumbers) }
 
 // TextToggleWordWrap says "Word Wrap (Alt+Z)"
 // in the language the app shows under cx.
-func TextToggleWordWrap(cx *core.Scope) string { return For(cx).TextToggleWordWrap() }
+func TextToggleWordWrap(cx *core.Scope) string { return textFor(cx, textTextToggleWordWrap) }
 
 // TextToggleWordWrap is the package's TextToggleWordWrap in the language of msgs.
 func (msgs Messages) TextToggleWordWrap() string { return msgs.text(textTextToggleWordWrap) }
 
 // TextFind says "Find (Ctrl+F)"
 // in the language the app shows under cx.
-func TextFind(cx *core.Scope) string { return For(cx).TextFind() }
+func TextFind(cx *core.Scope) string { return textFor(cx, textTextFind) }
 
 // TextFind is the package's TextFind in the language of msgs.
 func (msgs Messages) TextFind() string { return msgs.text(textTextFind) }
 
 // TextFindPlaceholder says "Find in file…"
 // in the language the app shows under cx.
-func TextFindPlaceholder(cx *core.Scope) string { return For(cx).TextFindPlaceholder() }
+func TextFindPlaceholder(cx *core.Scope) string { return textFor(cx, textTextFindPlaceholder) }
 
 // TextFindPlaceholder is the package's TextFindPlaceholder in the language of msgs.
 func (msgs Messages) TextFindPlaceholder() string { return msgs.text(textTextFindPlaceholder) }
 
 // TextFindNext says "Next Match"
 // in the language the app shows under cx.
-func TextFindNext(cx *core.Scope) string { return For(cx).TextFindNext() }
+func TextFindNext(cx *core.Scope) string { return textFor(cx, textTextFindNext) }
 
 // TextFindNext is the package's TextFindNext in the language of msgs.
 func (msgs Messages) TextFindNext() string { return msgs.text(textTextFindNext) }
 
 // TextFindPrev says "Previous Match"
 // in the language the app shows under cx.
-func TextFindPrev(cx *core.Scope) string { return For(cx).TextFindPrev() }
+func TextFindPrev(cx *core.Scope) string { return textFor(cx, textTextFindPrev) }
 
 // TextFindPrev is the package's TextFindPrev in the language of msgs.
 func (msgs Messages) TextFindPrev() string { return msgs.text(textTextFindPrev) }
 
 // TextToggleDiff says "Diff View"
 // in the language the app shows under cx.
-func TextToggleDiff(cx *core.Scope) string { return For(cx).TextToggleDiff() }
+func TextToggleDiff(cx *core.Scope) string { return textFor(cx, textTextToggleDiff) }
 
 // TextToggleDiff is the package's TextToggleDiff in the language of msgs.
 func (msgs Messages) TextToggleDiff() string { return msgs.text(textTextToggleDiff) }
 
 // TextPrettyFormat says "Pretty Format JSON/XML"
 // in the language the app shows under cx.
-func TextPrettyFormat(cx *core.Scope) string { return For(cx).TextPrettyFormat() }
+func TextPrettyFormat(cx *core.Scope) string { return textFor(cx, textTextPrettyFormat) }
 
 // TextPrettyFormat is the package's TextPrettyFormat in the language of msgs.
 func (msgs Messages) TextPrettyFormat() string { return msgs.text(textTextPrettyFormat) }
@@ -2860,7 +2052,7 @@ func (msgs Messages) TextTruncated(shown string, total string) string {
 
 // TextLoadFull says "Load Full File"
 // in the language the app shows under cx.
-func TextLoadFull(cx *core.Scope) string { return For(cx).TextLoadFull() }
+func TextLoadFull(cx *core.Scope) string { return textFor(cx, textTextLoadFull) }
 
 // TextLoadFull is the package's TextLoadFull in the language of msgs.
 func (msgs Messages) TextLoadFull() string { return msgs.text(textTextLoadFull) }
@@ -2891,35 +2083,35 @@ func (msgs Messages) TextLinesLabel(lines string, encoding string) string {
 
 // MdToggleToc says "Table of Contents (Ctrl+Shift+L)"
 // in the language the app shows under cx.
-func MdToggleToc(cx *core.Scope) string { return For(cx).MdToggleToc() }
+func MdToggleToc(cx *core.Scope) string { return textFor(cx, textMdToggleToc) }
 
 // MdToggleToc is the package's MdToggleToc in the language of msgs.
 func (msgs Messages) MdToggleToc() string { return msgs.text(textMdToggleToc) }
 
 // MdToggleRaw says "Source / Rendered"
 // in the language the app shows under cx.
-func MdToggleRaw(cx *core.Scope) string { return For(cx).MdToggleRaw() }
+func MdToggleRaw(cx *core.Scope) string { return textFor(cx, textMdToggleRaw) }
 
 // MdToggleRaw is the package's MdToggleRaw in the language of msgs.
 func (msgs Messages) MdToggleRaw() string { return msgs.text(textMdToggleRaw) }
 
 // MdTocTitle says "Outline"
 // in the language the app shows under cx.
-func MdTocTitle(cx *core.Scope) string { return For(cx).MdTocTitle() }
+func MdTocTitle(cx *core.Scope) string { return textFor(cx, textMdTocTitle) }
 
 // MdTocTitle is the package's MdTocTitle in the language of msgs.
 func (msgs Messages) MdTocTitle() string { return msgs.text(textMdTocTitle) }
 
 // CsvFilterPlaceholder says "Filter rows…"
 // in the language the app shows under cx.
-func CsvFilterPlaceholder(cx *core.Scope) string { return For(cx).CsvFilterPlaceholder() }
+func CsvFilterPlaceholder(cx *core.Scope) string { return textFor(cx, textCsvFilterPlaceholder) }
 
 // CsvFilterPlaceholder is the package's CsvFilterPlaceholder in the language of msgs.
 func (msgs Messages) CsvFilterPlaceholder() string { return msgs.text(textCsvFilterPlaceholder) }
 
 // CsvHasHeader says "First row is header"
 // in the language the app shows under cx.
-func CsvHasHeader(cx *core.Scope) string { return For(cx).CsvHasHeader() }
+func CsvHasHeader(cx *core.Scope) string { return textFor(cx, textCsvHasHeader) }
 
 // CsvHasHeader is the package's CsvHasHeader in the language of msgs.
 func (msgs Messages) CsvHasHeader() string { return msgs.text(textCsvHasHeader) }
@@ -2948,175 +2140,175 @@ func (msgs Messages) CsvStats(rows string, cols string) string {
 
 // WebBack says "Back"
 // in the language the app shows under cx.
-func WebBack(cx *core.Scope) string { return For(cx).WebBack() }
+func WebBack(cx *core.Scope) string { return textFor(cx, textWebBack) }
 
 // WebBack is the package's WebBack in the language of msgs.
 func (msgs Messages) WebBack() string { return msgs.text(textWebBack) }
 
 // WebForward says "Forward"
 // in the language the app shows under cx.
-func WebForward(cx *core.Scope) string { return For(cx).WebForward() }
+func WebForward(cx *core.Scope) string { return textFor(cx, textWebForward) }
 
 // WebForward is the package's WebForward in the language of msgs.
 func (msgs Messages) WebForward() string { return msgs.text(textWebForward) }
 
 // WebReload says "Reload"
 // in the language the app shows under cx.
-func WebReload(cx *core.Scope) string { return For(cx).WebReload() }
+func WebReload(cx *core.Scope) string { return textFor(cx, textWebReload) }
 
 // WebReload is the package's WebReload in the language of msgs.
 func (msgs Messages) WebReload() string { return msgs.text(textWebReload) }
 
 // WebOpenBrowser says "Open in Browser"
 // in the language the app shows under cx.
-func WebOpenBrowser(cx *core.Scope) string { return For(cx).WebOpenBrowser() }
+func WebOpenBrowser(cx *core.Scope) string { return textFor(cx, textWebOpenBrowser) }
 
 // WebOpenBrowser is the package's WebOpenBrowser in the language of msgs.
 func (msgs Messages) WebOpenBrowser() string { return msgs.text(textWebOpenBrowser) }
 
 // WebToggleSource says "Source / Web"
 // in the language the app shows under cx.
-func WebToggleSource(cx *core.Scope) string { return For(cx).WebToggleSource() }
+func WebToggleSource(cx *core.Scope) string { return textFor(cx, textWebToggleSource) }
 
 // WebToggleSource is the package's WebToggleSource in the language of msgs.
 func (msgs Messages) WebToggleSource() string { return msgs.text(textWebToggleSource) }
 
 // WebUnavailable says "WebView is unavailable on this target; showing file summary."
 // in the language the app shows under cx.
-func WebUnavailable(cx *core.Scope) string { return For(cx).WebUnavailable() }
+func WebUnavailable(cx *core.Scope) string { return textFor(cx, textWebUnavailable) }
 
 // WebUnavailable is the package's WebUnavailable in the language of msgs.
 func (msgs Messages) WebUnavailable() string { return msgs.text(textWebUnavailable) }
 
 // PdfSummary says "PDF Document"
 // in the language the app shows under cx.
-func PdfSummary(cx *core.Scope) string { return For(cx).PdfSummary() }
+func PdfSummary(cx *core.Scope) string { return textFor(cx, textPdfSummary) }
 
 // PdfSummary is the package's PdfSummary in the language of msgs.
 func (msgs Messages) PdfSummary() string { return msgs.text(textPdfSummary) }
 
 // PdfPages says "Pages"
 // in the language the app shows under cx.
-func PdfPages(cx *core.Scope) string { return For(cx).PdfPages() }
+func PdfPages(cx *core.Scope) string { return textFor(cx, textPdfPages) }
 
 // PdfPages is the package's PdfPages in the language of msgs.
 func (msgs Messages) PdfPages() string { return msgs.text(textPdfPages) }
 
 // PdfVersion says "PDF Version"
 // in the language the app shows under cx.
-func PdfVersion(cx *core.Scope) string { return For(cx).PdfVersion() }
+func PdfVersion(cx *core.Scope) string { return textFor(cx, textPdfVersion) }
 
 // PdfVersion is the package's PdfVersion in the language of msgs.
 func (msgs Messages) PdfVersion() string { return msgs.text(textPdfVersion) }
 
 // PdfTitle says "Title"
 // in the language the app shows under cx.
-func PdfTitle(cx *core.Scope) string { return For(cx).PdfTitle() }
+func PdfTitle(cx *core.Scope) string { return textFor(cx, textPdfTitle) }
 
 // PdfTitle is the package's PdfTitle in the language of msgs.
 func (msgs Messages) PdfTitle() string { return msgs.text(textPdfTitle) }
 
 // PdfAuthor says "Author"
 // in the language the app shows under cx.
-func PdfAuthor(cx *core.Scope) string { return For(cx).PdfAuthor() }
+func PdfAuthor(cx *core.Scope) string { return textFor(cx, textPdfAuthor) }
 
 // PdfAuthor is the package's PdfAuthor in the language of msgs.
 func (msgs Messages) PdfAuthor() string { return msgs.text(textPdfAuthor) }
 
 // MediaPlay says "Play"
 // in the language the app shows under cx.
-func MediaPlay(cx *core.Scope) string { return For(cx).MediaPlay() }
+func MediaPlay(cx *core.Scope) string { return textFor(cx, textMediaPlay) }
 
 // MediaPlay is the package's MediaPlay in the language of msgs.
 func (msgs Messages) MediaPlay() string { return msgs.text(textMediaPlay) }
 
 // MediaPause says "Pause"
 // in the language the app shows under cx.
-func MediaPause(cx *core.Scope) string { return For(cx).MediaPause() }
+func MediaPause(cx *core.Scope) string { return textFor(cx, textMediaPause) }
 
 // MediaPause is the package's MediaPause in the language of msgs.
 func (msgs Messages) MediaPause() string { return msgs.text(textMediaPause) }
 
 // MediaMute says "Mute"
 // in the language the app shows under cx.
-func MediaMute(cx *core.Scope) string { return For(cx).MediaMute() }
+func MediaMute(cx *core.Scope) string { return textFor(cx, textMediaMute) }
 
 // MediaMute is the package's MediaMute in the language of msgs.
 func (msgs Messages) MediaMute() string { return msgs.text(textMediaMute) }
 
 // MediaUnmute says "Unmute"
 // in the language the app shows under cx.
-func MediaUnmute(cx *core.Scope) string { return For(cx).MediaUnmute() }
+func MediaUnmute(cx *core.Scope) string { return textFor(cx, textMediaUnmute) }
 
 // MediaUnmute is the package's MediaUnmute in the language of msgs.
 func (msgs Messages) MediaUnmute() string { return msgs.text(textMediaUnmute) }
 
 // MediaLoop says "Loop"
 // in the language the app shows under cx.
-func MediaLoop(cx *core.Scope) string { return For(cx).MediaLoop() }
+func MediaLoop(cx *core.Scope) string { return textFor(cx, textMediaLoop) }
 
 // MediaLoop is the package's MediaLoop in the language of msgs.
 func (msgs Messages) MediaLoop() string { return msgs.text(textMediaLoop) }
 
 // MediaSpeed says "Speed"
 // in the language the app shows under cx.
-func MediaSpeed(cx *core.Scope) string { return For(cx).MediaSpeed() }
+func MediaSpeed(cx *core.Scope) string { return textFor(cx, textMediaSpeed) }
 
 // MediaSpeed is the package's MediaSpeed in the language of msgs.
 func (msgs Messages) MediaSpeed() string { return msgs.text(textMediaSpeed) }
 
 // MediaNoLyrics says "No lyrics"
 // in the language the app shows under cx.
-func MediaNoLyrics(cx *core.Scope) string { return For(cx).MediaNoLyrics() }
+func MediaNoLyrics(cx *core.Scope) string { return textFor(cx, textMediaNoLyrics) }
 
 // MediaNoLyrics is the package's MediaNoLyrics in the language of msgs.
 func (msgs Messages) MediaNoLyrics() string { return msgs.text(textMediaNoLyrics) }
 
 // ArchTreeMode says "Tree View"
 // in the language the app shows under cx.
-func ArchTreeMode(cx *core.Scope) string { return For(cx).ArchTreeMode() }
+func ArchTreeMode(cx *core.Scope) string { return textFor(cx, textArchTreeMode) }
 
 // ArchTreeMode is the package's ArchTreeMode in the language of msgs.
 func (msgs Messages) ArchTreeMode() string { return msgs.text(textArchTreeMode) }
 
 // ArchFlatMode says "List View"
 // in the language the app shows under cx.
-func ArchFlatMode(cx *core.Scope) string { return For(cx).ArchFlatMode() }
+func ArchFlatMode(cx *core.Scope) string { return textFor(cx, textArchFlatMode) }
 
 // ArchFlatMode is the package's ArchFlatMode in the language of msgs.
 func (msgs Messages) ArchFlatMode() string { return msgs.text(textArchFlatMode) }
 
 // ArchSearchPlaceholder says "Search archive entries…"
 // in the language the app shows under cx.
-func ArchSearchPlaceholder(cx *core.Scope) string { return For(cx).ArchSearchPlaceholder() }
+func ArchSearchPlaceholder(cx *core.Scope) string { return textFor(cx, textArchSearchPlaceholder) }
 
 // ArchSearchPlaceholder is the package's ArchSearchPlaceholder in the language of msgs.
 func (msgs Messages) ArchSearchPlaceholder() string { return msgs.text(textArchSearchPlaceholder) }
 
 // ArchColName says "Name"
 // in the language the app shows under cx.
-func ArchColName(cx *core.Scope) string { return For(cx).ArchColName() }
+func ArchColName(cx *core.Scope) string { return textFor(cx, textArchColName) }
 
 // ArchColName is the package's ArchColName in the language of msgs.
 func (msgs Messages) ArchColName() string { return msgs.text(textArchColName) }
 
 // ArchColSize says "Size"
 // in the language the app shows under cx.
-func ArchColSize(cx *core.Scope) string { return For(cx).ArchColSize() }
+func ArchColSize(cx *core.Scope) string { return textFor(cx, textArchColSize) }
 
 // ArchColSize is the package's ArchColSize in the language of msgs.
 func (msgs Messages) ArchColSize() string { return msgs.text(textArchColSize) }
 
 // ArchColPacked says "Packed"
 // in the language the app shows under cx.
-func ArchColPacked(cx *core.Scope) string { return For(cx).ArchColPacked() }
+func ArchColPacked(cx *core.Scope) string { return textFor(cx, textArchColPacked) }
 
 // ArchColPacked is the package's ArchColPacked in the language of msgs.
 func (msgs Messages) ArchColPacked() string { return msgs.text(textArchColPacked) }
 
 // ArchColModified says "Modified"
 // in the language the app shows under cx.
-func ArchColModified(cx *core.Scope) string { return For(cx).ArchColModified() }
+func ArchColModified(cx *core.Scope) string { return textFor(cx, textArchColModified) }
 
 // ArchColModified is the package's ArchColModified in the language of msgs.
 func (msgs Messages) ArchColModified() string { return msgs.text(textArchColModified) }
@@ -3147,14 +2339,14 @@ func (msgs Messages) ArchSummary(files string, uncompressed string, packed strin
 
 // ArchSelectHint says "Select an entry to preview its text or image contents."
 // in the language the app shows under cx.
-func ArchSelectHint(cx *core.Scope) string { return For(cx).ArchSelectHint() }
+func ArchSelectHint(cx *core.Scope) string { return textFor(cx, textArchSelectHint) }
 
 // ArchSelectHint is the package's ArchSelectHint in the language of msgs.
 func (msgs Messages) ArchSelectHint() string { return msgs.text(textArchSelectHint) }
 
 // ArchEntryTooLarge says "Entry is too large for inline preview."
 // in the language the app shows under cx.
-func ArchEntryTooLarge(cx *core.Scope) string { return For(cx).ArchEntryTooLarge() }
+func ArchEntryTooLarge(cx *core.Scope) string { return textFor(cx, textArchEntryTooLarge) }
 
 // ArchEntryTooLarge is the package's ArchEntryTooLarge in the language of msgs.
 func (msgs Messages) ArchEntryTooLarge() string { return msgs.text(textArchEntryTooLarge) }
@@ -3183,49 +2375,49 @@ func (msgs Messages) ArchBinaryEntry(size string) string {
 
 // FontSpecimen says "Specimen"
 // in the language the app shows under cx.
-func FontSpecimen(cx *core.Scope) string { return For(cx).FontSpecimen() }
+func FontSpecimen(cx *core.Scope) string { return textFor(cx, textFontSpecimen) }
 
 // FontSpecimen is the package's FontSpecimen in the language of msgs.
 func (msgs Messages) FontSpecimen() string { return msgs.text(textFontSpecimen) }
 
 // FontGlyphs says "Glyphs"
 // in the language the app shows under cx.
-func FontGlyphs(cx *core.Scope) string { return For(cx).FontGlyphs() }
+func FontGlyphs(cx *core.Scope) string { return textFor(cx, textFontGlyphs) }
 
 // FontGlyphs is the package's FontGlyphs in the language of msgs.
 func (msgs Messages) FontGlyphs() string { return msgs.text(textFontGlyphs) }
 
 // FontSamplePlaceholder says "Type custom preview text…"
 // in the language the app shows under cx.
-func FontSamplePlaceholder(cx *core.Scope) string { return For(cx).FontSamplePlaceholder() }
+func FontSamplePlaceholder(cx *core.Scope) string { return textFor(cx, textFontSamplePlaceholder) }
 
 // FontSamplePlaceholder is the package's FontSamplePlaceholder in the language of msgs.
 func (msgs Messages) FontSamplePlaceholder() string { return msgs.text(textFontSamplePlaceholder) }
 
 // FontFamily says "Family"
 // in the language the app shows under cx.
-func FontFamily(cx *core.Scope) string { return For(cx).FontFamily() }
+func FontFamily(cx *core.Scope) string { return textFor(cx, textFontFamily) }
 
 // FontFamily is the package's FontFamily in the language of msgs.
 func (msgs Messages) FontFamily() string { return msgs.text(textFontFamily) }
 
 // FontStyle says "Style"
 // in the language the app shows under cx.
-func FontStyle(cx *core.Scope) string { return For(cx).FontStyle() }
+func FontStyle(cx *core.Scope) string { return textFor(cx, textFontStyle) }
 
 // FontStyle is the package's FontStyle in the language of msgs.
 func (msgs Messages) FontStyle() string { return msgs.text(textFontStyle) }
 
 // FontVersion says "Version"
 // in the language the app shows under cx.
-func FontVersion(cx *core.Scope) string { return For(cx).FontVersion() }
+func FontVersion(cx *core.Scope) string { return textFor(cx, textFontVersion) }
 
 // FontVersion is the package's FontVersion in the language of msgs.
 func (msgs Messages) FontVersion() string { return msgs.text(textFontVersion) }
 
 // FontGlyphCount says "Glyphs"
 // in the language the app shows under cx.
-func FontGlyphCount(cx *core.Scope) string { return For(cx).FontGlyphCount() }
+func FontGlyphCount(cx *core.Scope) string { return textFor(cx, textFontGlyphCount) }
 
 // FontGlyphCount is the package's FontGlyphCount in the language of msgs.
 func (msgs Messages) FontGlyphCount() string { return msgs.text(textFontGlyphCount) }
@@ -3256,35 +2448,35 @@ func (msgs Messages) FontCopiedGlyph(glyph string, code string) string {
 
 // HexOffset says "Offset"
 // in the language the app shows under cx.
-func HexOffset(cx *core.Scope) string { return For(cx).HexOffset() }
+func HexOffset(cx *core.Scope) string { return textFor(cx, textHexOffset) }
 
 // HexOffset is the package's HexOffset in the language of msgs.
 func (msgs Messages) HexOffset() string { return msgs.text(textHexOffset) }
 
 // HexGoToPlaceholder says "Hex offset (e.g. 0x1A0)"
 // in the language the app shows under cx.
-func HexGoToPlaceholder(cx *core.Scope) string { return For(cx).HexGoToPlaceholder() }
+func HexGoToPlaceholder(cx *core.Scope) string { return textFor(cx, textHexGoToPlaceholder) }
 
 // HexGoToPlaceholder is the package's HexGoToPlaceholder in the language of msgs.
 func (msgs Messages) HexGoToPlaceholder() string { return msgs.text(textHexGoToPlaceholder) }
 
 // HexGoTo says "Go"
 // in the language the app shows under cx.
-func HexGoTo(cx *core.Scope) string { return For(cx).HexGoTo() }
+func HexGoTo(cx *core.Scope) string { return textFor(cx, textHexGoTo) }
 
 // HexGoTo is the package's HexGoTo in the language of msgs.
 func (msgs Messages) HexGoTo() string { return msgs.text(textHexGoTo) }
 
 // HexInspector says "Data Inspector"
 // in the language the app shows under cx.
-func HexInspector(cx *core.Scope) string { return For(cx).HexInspector() }
+func HexInspector(cx *core.Scope) string { return textFor(cx, textHexInspector) }
 
 // HexInspector is the package's HexInspector in the language of msgs.
 func (msgs Messages) HexInspector() string { return msgs.text(textHexInspector) }
 
 // HexEncoding says "UTF-8 / ASCII"
 // in the language the app shows under cx.
-func HexEncoding(cx *core.Scope) string { return For(cx).HexEncoding() }
+func HexEncoding(cx *core.Scope) string { return textFor(cx, textHexEncoding) }
 
 // HexEncoding is the package's HexEncoding in the language of msgs.
 func (msgs Messages) HexEncoding() string { return msgs.text(textHexEncoding) }
@@ -3313,119 +2505,119 @@ func (msgs Messages) HexSize(size string, bytes string) string {
 
 // DevSummary says "Summary"
 // in the language the app shows under cx.
-func DevSummary(cx *core.Scope) string { return For(cx).DevSummary() }
+func DevSummary(cx *core.Scope) string { return textFor(cx, textDevSummary) }
 
 // DevSummary is the package's DevSummary in the language of msgs.
 func (msgs Messages) DevSummary() string { return msgs.text(textDevSummary) }
 
 // DevSections says "Sections"
 // in the language the app shows under cx.
-func DevSections(cx *core.Scope) string { return For(cx).DevSections() }
+func DevSections(cx *core.Scope) string { return textFor(cx, textDevSections) }
 
 // DevSections is the package's DevSections in the language of msgs.
 func (msgs Messages) DevSections() string { return msgs.text(textDevSections) }
 
 // DevImports says "Imports"
 // in the language the app shows under cx.
-func DevImports(cx *core.Scope) string { return For(cx).DevImports() }
+func DevImports(cx *core.Scope) string { return textFor(cx, textDevImports) }
 
 // DevImports is the package's DevImports in the language of msgs.
 func (msgs Messages) DevImports() string { return msgs.text(textDevImports) }
 
 // DevExports says "Exports"
 // in the language the app shows under cx.
-func DevExports(cx *core.Scope) string { return For(cx).DevExports() }
+func DevExports(cx *core.Scope) string { return textFor(cx, textDevExports) }
 
 // DevExports is the package's DevExports in the language of msgs.
 func (msgs Messages) DevExports() string { return msgs.text(textDevExports) }
 
 // DevSymbols says "Symbols"
 // in the language the app shows under cx.
-func DevSymbols(cx *core.Scope) string { return For(cx).DevSymbols() }
+func DevSymbols(cx *core.Scope) string { return textFor(cx, textDevSymbols) }
 
 // DevSymbols is the package's DevSymbols in the language of msgs.
 func (msgs Messages) DevSymbols() string { return msgs.text(textDevSymbols) }
 
 // DevModules says "Modules"
 // in the language the app shows under cx.
-func DevModules(cx *core.Scope) string { return For(cx).DevModules() }
+func DevModules(cx *core.Scope) string { return textFor(cx, textDevModules) }
 
 // DevModules is the package's DevModules in the language of msgs.
 func (msgs Messages) DevModules() string { return msgs.text(textDevModules) }
 
 // DevStreams says "Streams"
 // in the language the app shows under cx.
-func DevStreams(cx *core.Scope) string { return For(cx).DevStreams() }
+func DevStreams(cx *core.Scope) string { return textFor(cx, textDevStreams) }
 
 // DevStreams is the package's DevStreams in the language of msgs.
 func (msgs Messages) DevStreams() string { return msgs.text(textDevStreams) }
 
 // DevTables says "Tables"
 // in the language the app shows under cx.
-func DevTables(cx *core.Scope) string { return For(cx).DevTables() }
+func DevTables(cx *core.Scope) string { return textFor(cx, textDevTables) }
 
 // DevTables is the package's DevTables in the language of msgs.
 func (msgs Messages) DevTables() string { return msgs.text(textDevTables) }
 
 // DevSlides says "Slides"
 // in the language the app shows under cx.
-func DevSlides(cx *core.Scope) string { return For(cx).DevSlides() }
+func DevSlides(cx *core.Scope) string { return textFor(cx, textDevSlides) }
 
 // DevSlides is the package's DevSlides in the language of msgs.
 func (msgs Messages) DevSlides() string { return msgs.text(textDevSlides) }
 
 // DevSheets says "Sheets"
 // in the language the app shows under cx.
-func DevSheets(cx *core.Scope) string { return For(cx).DevSheets() }
+func DevSheets(cx *core.Scope) string { return textFor(cx, textDevSheets) }
 
 // DevSheets is the package's DevSheets in the language of msgs.
 func (msgs Messages) DevSheets() string { return msgs.text(textDevSheets) }
 
 // DevAttachments says "Attachments"
 // in the language the app shows under cx.
-func DevAttachments(cx *core.Scope) string { return For(cx).DevAttachments() }
+func DevAttachments(cx *core.Scope) string { return textFor(cx, textDevAttachments) }
 
 // DevAttachments is the package's DevAttachments in the language of msgs.
 func (msgs Messages) DevAttachments() string { return msgs.text(textDevAttachments) }
 
 // DevPermissions says "Permissions"
 // in the language the app shows under cx.
-func DevPermissions(cx *core.Scope) string { return For(cx).DevPermissions() }
+func DevPermissions(cx *core.Scope) string { return textFor(cx, textDevPermissions) }
 
 // DevPermissions is the package's DevPermissions in the language of msgs.
 func (msgs Messages) DevPermissions() string { return msgs.text(textDevPermissions) }
 
 // DevRawDetails says "Details"
 // in the language the app shows under cx.
-func DevRawDetails(cx *core.Scope) string { return For(cx).DevRawDetails() }
+func DevRawDetails(cx *core.Scope) string { return textFor(cx, textDevRawDetails) }
 
 // DevRawDetails is the package's DevRawDetails in the language of msgs.
 func (msgs Messages) DevRawDetails() string { return msgs.text(textDevRawDetails) }
 
 // DevValid says "Valid"
 // in the language the app shows under cx.
-func DevValid(cx *core.Scope) string { return For(cx).DevValid() }
+func DevValid(cx *core.Scope) string { return textFor(cx, textDevValid) }
 
 // DevValid is the package's DevValid in the language of msgs.
 func (msgs Messages) DevValid() string { return msgs.text(textDevValid) }
 
 // DevExpired says "Expired"
 // in the language the app shows under cx.
-func DevExpired(cx *core.Scope) string { return For(cx).DevExpired() }
+func DevExpired(cx *core.Scope) string { return textFor(cx, textDevExpired) }
 
 // DevExpired is the package's DevExpired in the language of msgs.
 func (msgs Messages) DevExpired() string { return msgs.text(textDevExpired) }
 
 // DevNotYetValid says "Not Yet Valid"
 // in the language the app shows under cx.
-func DevNotYetValid(cx *core.Scope) string { return For(cx).DevNotYetValid() }
+func DevNotYetValid(cx *core.Scope) string { return textFor(cx, textDevNotYetValid) }
 
 // DevNotYetValid is the package's DevNotYetValid in the language of msgs.
 func (msgs Messages) DevNotYetValid() string { return msgs.text(textDevNotYetValid) }
 
 // OfficeEmptySheet says "Empty sheet"
 // in the language the app shows under cx.
-func OfficeEmptySheet(cx *core.Scope) string { return For(cx).OfficeEmptySheet() }
+func OfficeEmptySheet(cx *core.Scope) string { return textFor(cx, textOfficeEmptySheet) }
 
 // OfficeEmptySheet is the package's OfficeEmptySheet in the language of msgs.
 func (msgs Messages) OfficeEmptySheet() string { return msgs.text(textOfficeEmptySheet) }
@@ -3480,21 +2672,21 @@ func (msgs Messages) OfficeTruncatedCols(count string) string {
 
 // ModelWireframe says "Wireframe"
 // in the language the app shows under cx.
-func ModelWireframe(cx *core.Scope) string { return For(cx).ModelWireframe() }
+func ModelWireframe(cx *core.Scope) string { return textFor(cx, textModelWireframe) }
 
 // ModelWireframe is the package's ModelWireframe in the language of msgs.
 func (msgs Messages) ModelWireframe() string { return msgs.text(textModelWireframe) }
 
 // ModelShaded says "Shaded"
 // in the language the app shows under cx.
-func ModelShaded(cx *core.Scope) string { return For(cx).ModelShaded() }
+func ModelShaded(cx *core.Scope) string { return textFor(cx, textModelShaded) }
 
 // ModelShaded is the package's ModelShaded in the language of msgs.
 func (msgs Messages) ModelShaded() string { return msgs.text(textModelShaded) }
 
 // ModelResetView says "Reset View"
 // in the language the app shows under cx.
-func ModelResetView(cx *core.Scope) string { return For(cx).ModelResetView() }
+func ModelResetView(cx *core.Scope) string { return textFor(cx, textModelResetView) }
 
 // ModelResetView is the package's ModelResetView in the language of msgs.
 func (msgs Messages) ModelResetView() string { return msgs.text(textModelResetView) }
@@ -3525,49 +2717,49 @@ func (msgs Messages) ModelStats(vertices string, faces string) string {
 
 // CommonCopy says "Copy"
 // in the language the app shows under cx.
-func CommonCopy(cx *core.Scope) string { return For(cx).CommonCopy() }
+func CommonCopy(cx *core.Scope) string { return textFor(cx, textCommonCopy) }
 
 // CommonCopy is the package's CommonCopy in the language of msgs.
 func (msgs Messages) CommonCopy() string { return msgs.text(textCommonCopy) }
 
 // CommonCopied says "Copied to clipboard"
 // in the language the app shows under cx.
-func CommonCopied(cx *core.Scope) string { return For(cx).CommonCopied() }
+func CommonCopied(cx *core.Scope) string { return textFor(cx, textCommonCopied) }
 
 // CommonCopied is the package's CommonCopied in the language of msgs.
 func (msgs Messages) CommonCopied() string { return msgs.text(textCommonCopied) }
 
 // CommonError says "Error"
 // in the language the app shows under cx.
-func CommonError(cx *core.Scope) string { return For(cx).CommonError() }
+func CommonError(cx *core.Scope) string { return textFor(cx, textCommonError) }
 
 // CommonError is the package's CommonError in the language of msgs.
 func (msgs Messages) CommonError() string { return msgs.text(textCommonError) }
 
 // CommonUnsupported says "Preview is unavailable for this format."
 // in the language the app shows under cx.
-func CommonUnsupported(cx *core.Scope) string { return For(cx).CommonUnsupported() }
+func CommonUnsupported(cx *core.Scope) string { return textFor(cx, textCommonUnsupported) }
 
 // CommonUnsupported is the package's CommonUnsupported in the language of msgs.
 func (msgs Messages) CommonUnsupported() string { return msgs.text(textCommonUnsupported) }
 
 // CommonOpenExternal says "Open Externally"
 // in the language the app shows under cx.
-func CommonOpenExternal(cx *core.Scope) string { return For(cx).CommonOpenExternal() }
+func CommonOpenExternal(cx *core.Scope) string { return textFor(cx, textCommonOpenExternal) }
 
 // CommonOpenExternal is the package's CommonOpenExternal in the language of msgs.
 func (msgs Messages) CommonOpenExternal() string { return msgs.text(textCommonOpenExternal) }
 
 // CommonEmpty says "Empty"
 // in the language the app shows under cx.
-func CommonEmpty(cx *core.Scope) string { return For(cx).CommonEmpty() }
+func CommonEmpty(cx *core.Scope) string { return textFor(cx, textCommonEmpty) }
 
 // CommonEmpty is the package's CommonEmpty in the language of msgs.
 func (msgs Messages) CommonEmpty() string { return msgs.text(textCommonEmpty) }
 
 // CommonFilter says "Filter…"
 // in the language the app shows under cx.
-func CommonFilter(cx *core.Scope) string { return For(cx).CommonFilter() }
+func CommonFilter(cx *core.Scope) string { return textFor(cx, textCommonFilter) }
 
 // CommonFilter is the package's CommonFilter in the language of msgs.
 func (msgs Messages) CommonFilter() string { return msgs.text(textCommonFilter) }
