@@ -3,6 +3,8 @@
 package app
 
 import (
+	"strings"
+
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
 )
@@ -41,6 +43,17 @@ func PickDisplay(displays []core.DisplayInfo, current desktop.WindowFrame) core.
 		}
 	}
 	return displays[0]
+}
+
+// DisplayByID returns the display whose ID matches id (a Windows monitor
+// device name, or nsgo's hex monitor handle when the device name is empty).
+func DisplayByID(displays []core.DisplayInfo, id string) (core.DisplayInfo, bool) {
+	for _, d := range displays {
+		if strings.EqualFold(d.ID, id) {
+			return d, true
+		}
+	}
+	return core.DisplayInfo{}, false
 }
 
 // clampPreferredSize clamps preferred to [min, 0.85 * visibleFrame] respecting aspect ratio where shrunk.
@@ -102,6 +115,27 @@ func CentreFrameOnDisplay(current desktop.WindowFrame, d core.DisplayInfo, displ
 		Height: h,
 	}
 	return frame.OnScreen(visibleScreenList(displays))
+}
+
+// RetargetFrameForDisplay computes the frame a reused window should take
+// when it reopens on target instead of the display it currently sits on:
+// the size the 9-zone resize gives it, centred on target. It reports false
+// when the window already sits on target (or target is unusable), so the
+// caller moves the window before showing it instead of flashing it on the
+// old display first. cur must be the window's frame before the resize that
+// sets preferred runs, matching what that resize reads.
+func RetargetFrameForDisplay(cur desktop.WindowFrame, preferred core.Size, target core.DisplayInfo, displays []core.DisplayInfo) (desktop.WindowFrame, bool) {
+	if target.Frame.Size.Width <= 0 || target.Frame.Size.Height <= 0 {
+		return desktop.WindowFrame{}, false
+	}
+	if cur.Width > 0 && cur.Height > 0 {
+		center := core.Point{X: cur.X + cur.Width/2, Y: cur.Y + cur.Height/2}
+		if target.Frame.Contains(center) {
+			return desktop.WindowFrame{}, false
+		}
+	}
+	resized := ResizeAndCentreExistingWindow(cur, preferred, displays)
+	return CentreFrameOnDisplay(resized, target, displays), true
 }
 
 // ResizeAndCentreExistingWindow implements QuickLook's 9-zone resize heuristic:

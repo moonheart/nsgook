@@ -27,11 +27,16 @@ import (
 // ViewerSession owns the reactive state, plugin context, file watcher, and optional desktop window
 // for a single preview window instance.
 type ViewerSession struct {
-	ctrl   *Controller
-	scope  *core.Scope
-	win    *desktop.Window
-	ctx    *viewer.Context
-	closed atomic.Bool
+	ctrl  *Controller
+	scope *core.Scope
+	// winScope is the scope of this session's window content, set when the
+	// window mounts. Frame and SetWindowFrame must go through it: commands
+	// issued on scope belong to the hidden root window's tree, not this
+	// window's, so they never reach the preview window.
+	winScope *core.Scope
+	win      *desktop.Window
+	ctx      *viewer.Context
+	closed   atomic.Bool
 
 	pathSig       *core.Signal[string]
 	isDirSig      *core.Signal[bool]
@@ -109,6 +114,7 @@ func (s *ViewerSession) IsClosed() bool   { return s.closed.Load() || (s.win != 
 func (s *ViewerSession) markClosed()      { s.closed.Store(true); s.stopWatcher(); s.detachWindow() }
 
 func (s *ViewerSession) detachWindow() {
+	s.winScope = nil
 	s.resizeFn = nil
 	s.fullscreenFn = nil
 	s.bringToFrontFn = nil
@@ -331,8 +337,17 @@ func (s *ViewerSession) desktopSize() core.Size {
 		return core.Size{}
 	}
 	var frame desktop.WindowFrame
-	if s.win != nil && s.scope != nil && !s.scope.Disposed() {
-		frame = desktop.Frame(s.scope)
+	if s.winScope != nil && !s.winScope.Disposed() {
+		frame = desktop.Frame(s.winScope)
+	}
+	if frame.Width > 0 && frame.Height > 0 {
+		return usableBounds(PickDisplay(displays, frame)).Size
+	}
+	// No window frame yet (a new session still loading its first file):
+	// size against the display under the pointer, where the window will
+	// open, rather than always the main display.
+	if d, ok := s.ctrl.displayUnderCursor(displays); ok {
+		return usableBounds(d).Size
 	}
 	return usableBounds(PickDisplay(displays, frame)).Size
 }
@@ -370,6 +385,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 		toaster.Show(ui.ToastContent{Type: kind, Title: msg})
 	}
 	cx.Cleanup(func() { s.detachWindow() })
+	s.winScope = cx
 
 	if onClose == nil {
 		onClose = s.Close

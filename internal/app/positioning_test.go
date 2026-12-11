@@ -87,3 +87,77 @@ func TestNewWindowAndCentringOnChosenDisplay(t *testing.T) {
 		t.Fatalf("expected the window's size kept, got %+v", moved)
 	}
 }
+
+func TestDisplayByID(t *testing.T) {
+	displays := []core.DisplayInfo{
+		{ID: `\\.\DISPLAY1`, Main: true},
+		{ID: `\\.\DISPLAY2`},
+		{ID: "1a2b3c"}, // nsgo's hex-handle fallback when a device name is empty
+	}
+
+	if d, ok := DisplayByID(displays, `\\.\DISPLAY2`); !ok || d.ID != `\\.\DISPLAY2` {
+		t.Fatalf("expected DISPLAY2, got %+v ok=%v", d, ok)
+	}
+	if d, ok := DisplayByID(displays, `\\.\display1`); !ok || !d.Main {
+		t.Fatalf("expected case-insensitive DISPLAY1 match, got %+v ok=%v", d, ok)
+	}
+	if d, ok := DisplayByID(displays, "1A2B3C"); !ok || d.ID != "1a2b3c" {
+		t.Fatalf("expected hex-handle fallback match, got %+v ok=%v", d, ok)
+	}
+	if _, ok := DisplayByID(displays, `\\.\DISPLAY9`); ok {
+		t.Fatal("expected no match for an unknown display")
+	}
+	if _, ok := DisplayByID(nil, `\\.\DISPLAY1`); ok {
+		t.Fatal("expected no match with no displays")
+	}
+}
+
+func TestRetargetFrameForDisplay(t *testing.T) {
+	displays := []core.DisplayInfo{
+		{
+			ID:           "main",
+			Main:         true,
+			Frame:        core.Bounds{Size: core.Size{Width: 2560, Height: 1440}},
+			VisibleFrame: core.Bounds{Size: core.Size{Width: 2560, Height: 1400}},
+		},
+		{
+			ID:           "second",
+			Frame:        core.Bounds{Origin: core.Point{X: 2560, Y: -720}, Size: core.Size{Width: 1440, Height: 2560}},
+			VisibleFrame: core.Bounds{Origin: core.Point{X: 2560, Y: -720}, Size: core.Size{Width: 1440, Height: 2520}},
+		},
+	}
+	second := displays[1]
+	preferred := core.Size{Width: 860, Height: 640}
+
+	// On the main display, reopening under a pointer on the second display
+	// retargets to the second display, keeping the resized size.
+	onMain := desktop.WindowFrame{X: 850, Y: 380, Width: 860, Height: 640}
+	f, move := RetargetFrameForDisplay(onMain, preferred, second, displays)
+	if !move {
+		t.Fatal("expected a move to the pointer's display")
+	}
+	if f.Width != 860 || f.Height != 640 {
+		t.Fatalf("expected the resized size kept, got %+v", f)
+	}
+	// Centred on the second display's visible frame: (2560+(1440-860)/2, -720+(2520-640)/2).
+	if math.Abs(float64(f.X-2850)) > 1 || math.Abs(float64(f.Y-220)) > 1 {
+		t.Fatalf("expected centred on the second display at (2850, 220), got %+v", f)
+	}
+
+	// Already on the target display: no move.
+	onSecond := desktop.WindowFrame{X: 2850, Y: 220, Width: 860, Height: 640}
+	if _, move := RetargetFrameForDisplay(onSecond, preferred, second, displays); move {
+		t.Fatal("expected no move when already on the target display")
+	}
+
+	// No current frame yet: still retargets, centred on the target.
+	f, move = RetargetFrameForDisplay(desktop.WindowFrame{}, preferred, second, displays)
+	if !move || math.Abs(float64(f.X-2850)) > 1 {
+		t.Fatalf("expected a centred retarget with no current frame, got %+v move=%v", f, move)
+	}
+
+	// An unusable target never moves.
+	if _, move := RetargetFrameForDisplay(onMain, preferred, core.DisplayInfo{}, displays); move {
+		t.Fatal("expected no move for an empty target display")
+	}
+}
