@@ -486,6 +486,37 @@ func TestMoreMenuTriggerShowsHoverFill(t *testing.T) {
 	}
 }
 
+func TestTitlebarIconsMountAsDrawings(t *testing.T) {
+	fx := createFixtures(t)
+	mock := &mockSystem{assocName: "Editor"}
+
+	var sess *app.ViewerSession
+	a := nsgotest.StartApp(t, func(appCx *core.Scope) {
+		ctrl := app.Start(appCx, app.AppOptions{
+			Sys:          mock,
+			DisableHooks: true,
+			ConfigPath:   filepath.Join(t.TempDir(), "config.yaml"),
+		})
+		appCx.SetMainView(func(cx *core.Scope) core.Node {
+			sess = app.NewViewerSession(ctrl, cx, fx.goF, app.PreviewOptions{})
+			return app.RenderViewerSurface(cx, sess, func() {})
+		})
+	}, nsgotest.Environment(core.Environment{OS: core.OSWindows}))
+
+	a.Post(func() { sess.Load(fx.pngF, "") })
+	a.WaitFor("id:btn-close", 2*time.Second)
+	a.Settle()
+
+	btn := a.Find("id:btn-close")
+	if btn == nil || len(btn.Children) == 0 {
+		t.Fatal("expected the close button to render its glyph")
+	}
+	glyph := btn.Children[0]
+	if glyph.Kind != nsgotest.KindCanvas || len(glyph.Ops) == 0 {
+		t.Fatalf("expected the close glyph to mount as a drawn canvas, got kind %d with %d ops", glyph.Kind, len(glyph.Ops))
+	}
+}
+
 func TestMoreMenuClosesWhenPreviewHides(t *testing.T) {
 	fx := createFixtures(t)
 	mock := &mockSystem{assocName: "Editor"}

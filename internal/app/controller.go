@@ -11,6 +11,7 @@ import (
 
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
 
 	"nsgook/assets"
 	"nsgook/internal/config"
@@ -68,6 +69,12 @@ type Controller struct {
 
 // Start initializes NSGook on the NSGo engine root scope and returns its Controller.
 func Start(app *core.Scope, opts AppOptions) *Controller {
+	// nsgo 0.6 mounts an icon as a drawing canvas only after an SVG has been
+	// parsed in the process, and before that mounts an empty placeholder. Parse
+	// one of the app's icons before the first frame so every lucide glyph the
+	// chrome and plugins use mounts as a drawing rather than disappearing.
+	lucide.Ellipsis()
+
 	cfgPath := opts.ConfigPath
 	if cfgPath == "" {
 		cfgPath = config.DefaultConfigPath(app.DataDir())
