@@ -179,6 +179,14 @@ type ExtendedMenuProvider interface {
 	ExtendedMenuItems(cx *core.Scope, path string, ctx *Context) []MenuAction
 }
 
+// ContentRejecter is an optional interface for a viewer whose extension match
+// can be contradicted by the file's content. A .ts file, for example, may be
+// TypeScript source or an MPEG transport stream. FindMatch skips a viewer that
+// rejects the content and keeps looking, so a lower-priority viewer can open it.
+type ContentRejecter interface {
+	RejectContent(path string) bool
+}
+
 // Registry maintains the priority-ordered set of viewer plugins and the fallback Default plugin.
 type Registry struct {
 	Default Plugin
@@ -221,15 +229,20 @@ func (r *Registry) FindByID(id string) Plugin {
 	return nil
 }
 
-// FindMatch picks the highest-priority plugin whose CanHandle returns true, falling back to Default.
+// FindMatch picks the highest-priority plugin whose CanHandle returns true, skipping
+// plugins whose content probe rejects the file, and falling back to Default.
 func (r *Registry) FindMatch(path string) Plugin {
 	if path == "" {
 		return r.Default
 	}
 	for _, p := range r.plugins {
-		if safeCanHandle(p, path) {
-			return p
+		if !safeCanHandle(p, path) {
+			continue
 		}
+		if rej, ok := p.(ContentRejecter); ok && safeRejectContent(rej, path) {
+			continue
+		}
+		return p
 	}
 	return r.Default
 }
@@ -266,4 +279,13 @@ func safeCanHandle(p Plugin, path string) (ok bool) {
 		}
 	}()
 	return p.CanHandle(path)
+}
+
+func safeRejectContent(p ContentRejecter, path string) (reject bool) {
+	defer func() {
+		if recover() != nil {
+			reject = false
+		}
+	}()
+	return p.RejectContent(path)
 }

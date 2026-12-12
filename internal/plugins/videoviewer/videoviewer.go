@@ -18,6 +18,7 @@ import (
 	"github.com/nsgo-dev/nsgo/ui"
 
 	"nsgook/internal/plugins/pluginui"
+	"nsgook/internal/plugins/textviewer"
 	"nsgook/internal/viewer"
 	"nsgook/locales"
 )
@@ -38,6 +39,22 @@ func (Plugin) Priority() int {
 func (Plugin) CanHandle(path string) bool {
 	ext := filepath.Ext(path)
 	return IsVideoExt(ext) || IsAudioExt(ext)
+}
+
+// RejectContent declines .ts and .mts files whose bytes are source text, so
+// TypeScript files reach the text viewer instead of the video engine. A file
+// with MPEG-TS sync packets stays with the video viewer even if its head is
+// mostly printable.
+func (Plugin) RejectContent(path string) bool {
+	ext := strings.ToLower(filepath.Ext(path))
+	if ext != ".ts" && ext != ".mts" {
+		return false
+	}
+	head, ok := readHead(path, 64<<10)
+	if !ok {
+		return false
+	}
+	return !hasTransportSync(head) && textviewer.IsTextData(head)
 }
 
 func (Plugin) Prepare(path string, ctx *viewer.Context) {
@@ -463,7 +480,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								AlignItems:     core.AlignCenter,
 								JustifyContent: core.JustifyCenter,
 								Overflow:       core.Hidden,
-								FlexShrink: core.NoShrink,
+								FlexShrink:     core.NoShrink,
 							},
 							StyleFunc: func() core.Style {
 								return core.Style{
@@ -556,7 +573,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				core.View{
 					Style: core.Style{
 						FlexGrow:     1,
-						FlexShrink: core.Shrink(1),
+						FlexShrink:   core.Shrink(1),
 						MinHeight:    core.Pt(0),
 						Borders:      core.All(1),
 						CornerRadius: 10,

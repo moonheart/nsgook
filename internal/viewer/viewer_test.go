@@ -1,6 +1,7 @@
 package viewer
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/nsgo-dev/nsgo/core"
@@ -12,6 +13,13 @@ type stubPlugin struct {
 	canHandle func(string) bool
 	extItems  []MenuAction
 }
+
+type rejectingPlugin struct {
+	stubPlugin
+	reject func(string) bool
+}
+
+func (p *rejectingPlugin) RejectContent(path string) bool { return p.reject(path) }
 
 func (s *stubPlugin) ID() string                 { return s.id }
 func (s *stubPlugin) Name() string               { return s.name }
@@ -46,6 +54,51 @@ func TestRegistryPriorityAndPanicRecovery(t *testing.T) {
 	ext := reg.CollectExtendedMenuItems(nil, high, "match.txt", nil)
 	if len(ext) == 0 || ext[0].ID != "low-act" {
 		t.Fatalf("expected extended menu items from non-active plugins, got %+v", ext)
+	}
+}
+
+func TestRegistrySkipsContentRejectedPlugin(t *testing.T) {
+	def := &stubPlugin{id: "default", name: "Default", canHandle: func(string) bool { return true }}
+	text := &stubPlugin{
+		id:        "text",
+		name:      "Text",
+		priority:  -5,
+		canHandle: func(p string) bool { return filepath.Ext(p) == ".ts" },
+	}
+	video := &rejectingPlugin{
+		stubPlugin: stubPlugin{
+			id:        "video",
+			name:      "Video",
+			priority:  70,
+			canHandle: func(p string) bool { return filepath.Ext(p) == ".ts" },
+		},
+		reject: func(p string) bool { return p == "source.ts" },
+	}
+	reg := NewRegistry(def, text, video)
+
+	if got := reg.FindMatch("source.ts"); got.ID() != "text" {
+		t.Fatalf("expected the text plugin for rejected content, got %s", got.ID())
+	}
+	if got := reg.FindMatch("clip.ts"); got.ID() != "video" {
+		t.Fatalf("expected the video plugin for accepted content, got %s", got.ID())
+	}
+}
+
+func TestRegistryContentRejectPanicIsIgnored(t *testing.T) {
+	def := &stubPlugin{id: "default", name: "Default", canHandle: func(string) bool { return true }}
+	video := &rejectingPlugin{
+		stubPlugin: stubPlugin{
+			id:        "video",
+			name:      "Video",
+			priority:  70,
+			canHandle: func(string) bool { return true },
+		},
+		reject: func(string) bool { panic("boom") },
+	}
+	reg := NewRegistry(def, video)
+
+	if got := reg.FindMatch("clip.ts"); got.ID() != "video" {
+		t.Fatalf("expected a panicking content probe to keep the plugin, got %s", got.ID())
 	}
 }
 

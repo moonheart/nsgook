@@ -589,3 +589,42 @@ func FormatClock(d time.Duration) string {
 	}
 	return fmt.Sprintf("%02d:%02d", m, s)
 }
+
+// readHead reads up to limit bytes from path for content probing.
+func readHead(path string, limit int) ([]byte, bool) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, false
+	}
+	defer f.Close()
+	buf := make([]byte, limit)
+	n, err := io.ReadFull(f, buf)
+	if err != nil && err != io.EOF && err != io.ErrUnexpectedEOF {
+		return nil, false
+	}
+	return buf[:n], true
+}
+
+// hasTransportSync reports whether b holds MPEG-TS packets (188 bytes), M2TS
+// packets (192 bytes), or packets with FEC (204 bytes) at a consistent stride.
+func hasTransportSync(b []byte) bool {
+	const sync = 0x47
+	for _, packetSize := range [...]int{188, 192, 204} {
+		for off := 0; off < packetSize && off+3*packetSize < len(b); off++ {
+			if b[off] != sync {
+				continue
+			}
+			matched := true
+			for i := 1; i <= 3; i++ {
+				if b[off+i*packetSize] != sync {
+					matched = false
+					break
+				}
+			}
+			if matched {
+				return true
+			}
+		}
+	}
+	return false
+}

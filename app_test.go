@@ -156,6 +156,7 @@ type fixtureSet struct {
 	emlF  string
 	objF  string
 	docxF string
+	tsF   string
 }
 
 func createFixtures(t *testing.T) fixtureSet {
@@ -210,6 +211,7 @@ func createFixtures(t *testing.T) fixtureSet {
 		emlF:  write("mail.eml", []byte("Subject: Test Mail\r\nFrom: user@example.com\r\n\r\nHello body.\r\n")),
 		objF:  write("tri.obj", []byte("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n")),
 		docxF: write("sample.docx", docxBuf.Bytes()),
+		tsF:   write("types.ts", []byte("export interface Point { x: number; y: number }\nexport const origin: Point = { x: 0, y: 0 }\n")),
 	}
 }
 
@@ -304,6 +306,7 @@ func TestViewerSurfaceFormatsAndTitlebarActions(t *testing.T) {
 		{fx.pngF, "imageviewer"},
 		{fx.zipF, "archiveviewer"},
 		{fx.jsonF, "textviewer"},
+		{fx.tsF, "textviewer"},
 		{fx.htmlF, "htmlviewer"},
 		{fx.emlF, "mailviewer"},
 		{fx.objF, "model3dviewer"},
