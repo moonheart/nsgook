@@ -503,7 +503,13 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 		}
 		if activity == lastActivity {
 			// Reran without new activity (e.g. a file switch toggles
-			// auto-hide off and on within one batch): keep the bar as is.
+			// auto-hide off and on within one batch). This run stopping
+			// the previous run's computation also stops the hide timer
+			// armed inside it, so re-arm it when the bar is showing
+			// instead of leaving it stuck visible.
+			if titleHide.Visible.GetUntracked() {
+				titleHide.Show()
+			}
 			return
 		}
 		lastActivity = activity

@@ -614,6 +614,20 @@ func TestVideoTitlebarSurvivesLeaveAllUntilIdle(t *testing.T) {
 		t.Fatalf("after leave-all: titlebar opacity = %v, want 1 until idle", got)
 	}
 
+	// Switching files resets and re-prepares auto-hide within one batch,
+	// which reruns the activity effect without new activity. Timers armed
+	// inside an effect are stopped when it re-runs, so the hide timer must
+	// be re-armed there instead of leaving the bar stuck visible.
+	mp4B := filepath.Join(dir, "clip2.mp4")
+	if err := os.WriteFile(mp4B, []byte("also not a video"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a.Post(func() { sess.Load(mp4B, "") })
+	a.Settle()
+	if got := opacity("after file switch"); got != 1 {
+		t.Fatalf("after file switch: titlebar opacity = %v, want 1 until idle", got)
+	}
+
 	a.Advance(3 * time.Second)
 	if got := opacity("after idle"); got != 0 {
 		t.Fatalf("after idle: titlebar opacity = %v, want 0", got)
