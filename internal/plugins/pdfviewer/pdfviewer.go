@@ -212,7 +212,7 @@ func renderMetadataFallback(cx *core.Scope, path string, meta PDFMeta, colors ui
 							ui.Text(viewer.DisplayName(path), 18, ui.Semibold, colors.Text),
 						},
 					},
-					pluginui.SectionCard(cx, tr.PdfSummary(), rows, tr.CommonCopy(), cx.SetClipboard),
+					pluginui.SectionCard(cx, tr.PdfSummary(), rows, tr.CommonCopy(), func(text string) { cx.SetClipboard(text) }),
 					ui.Text(tr.WebUnavailable(), 12, ui.Regular, colors.Muted),
 				},
 			},

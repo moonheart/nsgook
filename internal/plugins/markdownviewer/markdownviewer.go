@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/nsgo-dev/nsgo-diagram"
-	"github.com/nsgo-dev/nsgo-formula"
+	"github.com/nsgo-dev/nsgo-rich/diagram"
+	"github.com/nsgo-dev/nsgo-rich/formula"
 	"github.com/nsgo-dev/nsgo/base/editor"
 	"github.com/nsgo-dev/nsgo/base/textview"
 	"github.com/nsgo-dev/nsgo/base/textview/highlight"

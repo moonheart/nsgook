@@ -79,7 +79,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				ctx.Title.Set(fmt.Sprintf("%s · %s", info.Family, info.Style))
 			}
 			if len(info.RegisterableBytes) > 0 && info.Family != "" {
-				if regErr := cx.RegisterFont(info.RegisterableBytes); regErr == nil {
+				if _, regErr := cx.RegisterFont(info.RegisterableBytes); regErr == nil {
 					activeFamily.Set(info.Family)
 				}
 			}
