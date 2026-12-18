@@ -471,6 +471,81 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 	windowHover := core.NewSignal(cx, false)
 	titleHover := core.NewSignal(cx, false)
 
+	// The auto-hiding titlebar (video) follows pointer activity with an idle
+	// grace period instead of enter/leave hovers: on Windows the platform
+	// re-picks hover after layout commits from the still pointer's screen
+	// position, and over the window-drag strip that reports non-client, which
+	// fired leave-all on every commit and made the bar flicker. Activity and
+	// hover entry show it; only the idle timer hides it.
+	barVisible := core.NewSignal(cx, false)
+	var barTimer func() bool
+	var scheduleBarHide func()
+	scheduleBarHide = func() {
+		if barTimer != nil {
+			barTimer()
+		}
+		barTimer = cx.AfterFunc(2500*time.Millisecond, func() {
+			if !s.ctx.TitlebarAutoHide.GetUntracked() {
+				return
+			}
+			if titleHover.GetUntracked() {
+				// Still resting on the bar: re-arm so leaving the window
+				// later still hides it.
+				scheduleBarHide()
+				return
+			}
+			barVisible.Set(false)
+		})
+	}
+	pokeBar := func() {
+		barVisible.Set(true)
+		scheduleBarHide()
+	}
+	cx.Effect(func() {
+		if titleHover.Get() || windowHover.Get() {
+			pokeBar()
+		}
+	})
+	var lastActivity uint64
+	seenActivity := false
+	cx.Effect(func() {
+		activity := s.ctx.PointerActivity.Get()
+		if !s.ctx.TitlebarAutoHide.Get() {
+			if barTimer != nil {
+				barTimer()
+				barTimer = nil
+			}
+			barVisible.Set(true)
+			seenActivity = false
+			return
+		}
+		if !seenActivity {
+			// Entering auto-hide: start hidden unless the pointer is
+			// already over the window, instead of flashing the bar on
+			// without any pointer activity.
+			seenActivity = true
+			lastActivity = activity
+			if titleHover.GetUntracked() || windowHover.GetUntracked() {
+				pokeBar()
+			} else {
+				barVisible.Set(false)
+			}
+			return
+		}
+		if activity == lastActivity {
+			// Reran without new activity (e.g. a file switch toggles
+			// auto-hide off and on within one batch): keep the bar as is.
+			return
+		}
+		lastActivity = activity
+		pokeBar()
+	})
+	cx.Cleanup(func() {
+		if barTimer != nil {
+			barTimer()
+		}
+	})
+
 	openDefault := func() {
 		p := s.pathSig.GetUntracked()
 		if p == "" {
@@ -769,7 +844,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 		StyleFunc: func() core.Style {
 			overlap := s.ctx.TitlebarOverlap.Get()
 			autoHide := s.ctx.TitlebarAutoHide.Get()
-			showBar := !autoHide || titleHover.Get() || windowHover.Get()
+			showBar := !autoHide || barVisible.Get()
 
 			st := core.Style{
 				Direction:   core.Row,

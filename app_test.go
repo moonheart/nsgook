@@ -561,6 +561,65 @@ func TestSystemAccentColorFlowsToChrome(t *testing.T) {
 	}
 }
 
+func TestVideoTitlebarSurvivesLeaveAllUntilIdle(t *testing.T) {
+	dir := t.TempDir()
+	mp4 := filepath.Join(dir, "clip.mp4")
+	if err := os.WriteFile(mp4, []byte("not really a video"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mock := &mockSystem{assocName: "Editor"}
+
+	var sess *app.ViewerSession
+	a := nsgotest.StartApp(t, func(appCx *core.Scope) {
+		ctrl := app.Start(appCx, app.AppOptions{
+			Sys:          mock,
+			DisableHooks: true,
+			ConfigPath:   filepath.Join(t.TempDir(), "config.yaml"),
+		})
+		appCx.SetMainView(func(cx *core.Scope) core.Node {
+			sess = app.NewViewerSession(ctrl, cx, mp4, app.PreviewOptions{})
+			return app.RenderViewerSurface(cx, sess, func() {})
+		})
+	}, nsgotest.Environment(core.Environment{OS: core.OSWindows}))
+
+	a.Post(func() { sess.Load(mp4, "") })
+	a.WaitFor("id:viewer-titlebar", 2*time.Second)
+	a.Settle()
+
+	opacity := func(step string) float32 {
+		bar := a.Find("id:viewer-titlebar")
+		if bar == nil {
+			t.Fatalf("%s: titlebar missing", step)
+		}
+		return bar.Style.Opacity
+	}
+	if got := opacity("at rest"); got != 0 {
+		t.Fatalf("at rest: titlebar opacity = %v, want 0 (auto-hide)", got)
+	}
+
+	// Pointer activity over the video shows the bar.
+	a.Hover("id:video-view")
+	a.Settle()
+	if got := opacity("hover video"); got != 1 {
+		t.Fatalf("hover video: titlebar opacity = %v, want 1", got)
+	}
+
+	// The Windows platform re-picks hover after layout commits and, over
+	// the window-drag strip, reports the pointer gone (leave-all) even
+	// though it never left. That must not hide the bar; only the idle
+	// timer may.
+	a.HoverOut()
+	a.Settle()
+	if got := opacity("after leave-all"); got != 1 {
+		t.Fatalf("after leave-all: titlebar opacity = %v, want 1 until idle", got)
+	}
+
+	a.Advance(3 * time.Second)
+	if got := opacity("after idle"); got != 0 {
+		t.Fatalf("after idle: titlebar opacity = %v, want 0", got)
+	}
+}
+
 func TestMoreMenuClosesWhenPreviewHides(t *testing.T) {
 	fx := createFixtures(t)
 	mock := &mockSystem{assocName: "Editor"}
