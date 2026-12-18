@@ -18,6 +18,7 @@ import (
 
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
+	"github.com/nsgo-dev/nsgo/ui"
 
 	"nsgook/internal/app"
 	"nsgook/internal/config"
@@ -517,6 +518,46 @@ func TestTitlebarIconsMountAsDrawings(t *testing.T) {
 	glyph := btn.Children[0]
 	if glyph.Kind != nsgotest.KindCanvas || len(glyph.Ops) == 0 {
 		t.Fatalf("expected the close glyph to mount as a drawn canvas, got kind %d with %d ops", glyph.Kind, len(glyph.Ops))
+	}
+}
+
+func TestSystemAccentColorFlowsToChrome(t *testing.T) {
+	fx := createFixtures(t)
+	mock := &mockSystem{assocName: "Editor"}
+	orange := core.RGB(0xed5b00)
+
+	a := nsgotest.StartApp(t, func(appCx *core.Scope) {
+		ctrl := app.Start(appCx, app.AppOptions{
+			Sys:          mock,
+			DisableHooks: true,
+			ConfigPath:   filepath.Join(t.TempDir(), "config.yaml"),
+		})
+		appCx.SetMainView(func(cx *core.Scope) core.Node {
+			sess := app.NewViewerSession(ctrl, cx, fx.goF, app.PreviewOptions{})
+			surface := app.RenderViewerSurface(cx, sess, func() {})
+			probe := core.View{
+				TestID: "accent-probe",
+				Style:  core.Style{Width: core.Pt(8), Height: core.Pt(8)},
+				StyleFunc: func() core.Style {
+					return core.Style{Background: ui.ColorsOf(cx).Accent()}
+				},
+			}
+			return core.View{
+				Style:    core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinHeight: core.Pt(0)},
+				Children: []core.Node{surface, probe},
+			}
+		})
+	}, nsgotest.Environment(core.Environment{OS: core.OSWindows, AccentColor: orange}))
+
+	a.WaitFor("id:accent-probe", 2*time.Second)
+	a.Settle()
+
+	probe := a.Find("id:accent-probe")
+	if probe == nil {
+		t.Fatal("expected the accent probe to render")
+	}
+	if got := probe.Style.Background; got != orange {
+		t.Fatalf("chrome accent = %#x, want the system accent %#x", got, orange)
 	}
 }
 
