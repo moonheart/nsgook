@@ -155,11 +155,31 @@ func TestParseMinimalTTFAndWOFF(t *testing.T) {
 	woff.Write(compRecords.Bytes())
 	woff.Write(tblData.Bytes())
 
-	wfi, err := ParseFontBytes(".woff", woff.Bytes())
+	rawWOFF := woff.Bytes()
+	wfi, err := ParseFontBytes(".woff", rawWOFF)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if wfi.Family != "DemoFont" || len(wfi.RegisterableBytes) == 0 {
+	if wfi.Family != "DemoFont" || !bytes.Equal(wfi.RegisterableBytes, rawWOFF) {
 		t.Fatalf("unexpected WOFF font info: %+v", wfi)
+	}
+}
+
+func TestParseWOFF2AttachesRegisterableBytes(t *testing.T) {
+	// Minimal WOFF2 header: magic, flavor, length, numTables=0, no
+	// compressed stream. Parsing yields a bare info, but the raw container
+	// must be attached so fontviewer can register it (RegisterFont accepts
+	// WOFF2 since nsgo 0.7); otherwise the specimen silently falls back to
+	// a system font.
+	raw := make([]byte, 48)
+	copy(raw, "wOF2")
+	binary.BigEndian.PutUint32(raw[8:12], uint32(len(raw)))
+
+	info, err := ParseFontBytes(".woff2", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Format != "WOFF2" || !bytes.Equal(info.RegisterableBytes, raw) {
+		t.Fatalf("unexpected WOFF2 font info: %+v", info)
 	}
 }

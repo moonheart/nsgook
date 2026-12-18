@@ -64,10 +64,19 @@ func ParseFontBytes(ext string, raw []byte) (*FontInfo, error) {
 		if err != nil {
 			return nil, err
 		}
-		info.RegisterableBytes = sfnt
+		// RegisterFont accepts the original WOFF container since nsgo 0.7;
+		// the rebuilt SFNT above is only for parsing the name tables.
+		info.RegisterableBytes = raw
 		return info, nil
 	case tag == "wOF2":
-		return parseWOFF2(raw)
+		info, err := parseWOFF2(raw)
+		if err != nil {
+			return nil, err
+		}
+		// RegisterFont accepts WOFF2 since nsgo 0.7, so attach the raw
+		// container or the specimen would render in a fallback font.
+		info.RegisterableBytes = raw
+		return info, nil
 	case tag == "ttcf":
 		if len(raw) < 16 {
 			return nil, fmt.Errorf("invalid TTC header")
@@ -354,7 +363,7 @@ func decompressWOFF1(raw []byte) ([]byte, error) {
 	return rebuildSFNT(flavor, tags, payloads), nil
 }
 
-// rebuildSFNT builds a flat SFNT binary so WOFF1 tables can be parsed uniformly and registered via cx.RegisterFont.
+// rebuildSFNT builds a flat SFNT binary so WOFF1 tables can be parsed uniformly.
 func rebuildSFNT(flavor []byte, tags [][4]byte, payloads [][]byte) []byte {
 	n := len(tags)
 	var out bytes.Buffer
