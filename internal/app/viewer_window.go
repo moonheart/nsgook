@@ -515,6 +515,22 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 		lastActivity = activity
 		titleHide.Show()
 	})
+	// Leaving the window hides the bar promptly, like the controls'
+	// Track hide on !inside, but debounced: over the window-drag strip
+	// the platform's post-commit hover re-pick reports the pointer gone
+	// while it is still inside, so an immediate hide would flicker. The
+	// re-pick's false pulses end as soon as the pointer moves again,
+	// which reruns this effect and stops the pending timer with it.
+	cx.Effect(func() {
+		if !s.ctx.TitlebarAutoHide.Get() || s.ctx.PointerInside.Get() {
+			return
+		}
+		cx.AfterFunc(600*time.Millisecond, func() {
+			if s.ctx.TitlebarAutoHide.GetUntracked() && !s.ctx.PointerInside.GetUntracked() {
+				titleHide.Hide()
+			}
+		})
+	})
 
 	openDefault := func() {
 		p := s.pathSig.GetUntracked()

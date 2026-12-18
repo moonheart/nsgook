@@ -606,18 +606,29 @@ func TestVideoTitlebarSurvivesLeaveAllUntilIdle(t *testing.T) {
 
 	// The Windows platform re-picks hover after layout commits and, over
 	// the window-drag strip, reports the pointer gone (leave-all) even
-	// though it never left. That must not hide the bar; only the idle
-	// timer may.
+	// though it never left. That alone must not hide the bar instantly
+	// (flicker), but a pointer that stays gone hides it after a short
+	// debounce, like the controls' hide on leaving the window.
 	a.HoverOut()
 	a.Settle()
 	if got := opacity("after leave-all"); got != 1 {
-		t.Fatalf("after leave-all: titlebar opacity = %v, want 1 until idle", got)
+		t.Fatalf("after leave-all: titlebar opacity = %v, want 1 within the exit debounce", got)
+	}
+	a.Advance(700 * time.Millisecond)
+	if got := opacity("after leave-all+debounce"); got != 0 {
+		t.Fatalf("after leave-all+debounce: titlebar opacity = %v, want 0", got)
 	}
 
-	// Switching files resets and re-prepares auto-hide within one batch,
-	// which reruns the activity effect without new activity. Timers armed
-	// inside an effect are stopped when it re-runs, so the hide timer must
-	// be re-armed there instead of leaving the bar stuck visible.
+	// Back inside, then switch files: switching resets and re-prepares
+	// auto-hide within one batch, which reruns the activity effect
+	// without new activity. Timers armed inside an effect are stopped
+	// when it re-runs, so the hide timer must be re-armed there instead
+	// of leaving the bar stuck visible.
+	a.Hover("id:video-view")
+	a.Settle()
+	if got := opacity("hover again"); got != 1 {
+		t.Fatalf("hover again: titlebar opacity = %v, want 1", got)
+	}
 	mp4B := filepath.Join(dir, "clip2.mp4")
 	if err := os.WriteFile(mp4B, []byte("also not a video"), 0o644); err != nil {
 		t.Fatal(err)
