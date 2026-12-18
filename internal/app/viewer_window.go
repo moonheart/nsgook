@@ -471,51 +471,20 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 	windowHover := core.NewSignal(cx, false)
 	titleHover := core.NewSignal(cx, false)
 
-	// The auto-hiding titlebar (video) follows pointer activity with an idle
-	// grace period instead of enter/leave hovers: on Windows the platform
-	// re-picks hover after layout commits from the still pointer's screen
-	// position, and over the window-drag strip that reports non-client, which
-	// fired leave-all on every commit and made the bar flicker. Activity and
-	// hover entry show it; only the idle timer hides it.
-	barVisible := core.NewSignal(cx, false)
-	var barTimer func() bool
-	var scheduleBarHide func()
-	scheduleBarHide = func() {
-		if barTimer != nil {
-			barTimer()
-		}
-		barTimer = cx.AfterFunc(2500*time.Millisecond, func() {
-			if !s.ctx.TitlebarAutoHide.GetUntracked() {
-				return
-			}
-			if titleHover.GetUntracked() {
-				// Still resting on the bar: re-arm so leaving the window
-				// later still hides it.
-				scheduleBarHide()
-				return
-			}
-			barVisible.Set(false)
-		})
-	}
-	pokeBar := func() {
-		barVisible.Set(true)
-		scheduleBarHide()
-	}
-	cx.Effect(func() {
-		if titleHover.Get() || windowHover.Get() {
-			pokeBar()
-		}
-	})
+	// The auto-hiding titlebar (video) shares the playback controls'
+	// driver (pluginui.AutoHide): pointer activity shows it, idle hides
+	// it, and hovering the bar itself keeps it. It is driven by activity
+	// and the bar's own Hover rather than Track's inside signal: on
+	// Windows the platform re-picks hover after layout commits from the
+	// still pointer's screen position, and over the window-drag strip
+	// that reports non-client, which fired leave-all on every commit and
+	// made the bar flicker when its visibility hung on enter/leave.
+	titleHide := pluginui.NewAutoHide(cx, 2500*time.Millisecond)
 	var lastActivity uint64
 	seenActivity := false
 	cx.Effect(func() {
 		activity := s.ctx.PointerActivity.Get()
 		if !s.ctx.TitlebarAutoHide.Get() {
-			if barTimer != nil {
-				barTimer()
-				barTimer = nil
-			}
-			barVisible.Set(true)
 			seenActivity = false
 			return
 		}
@@ -526,9 +495,9 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 			seenActivity = true
 			lastActivity = activity
 			if titleHover.GetUntracked() || windowHover.GetUntracked() {
-				pokeBar()
+				titleHide.Show()
 			} else {
-				barVisible.Set(false)
+				titleHide.Hide()
 			}
 			return
 		}
@@ -538,12 +507,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 			return
 		}
 		lastActivity = activity
-		pokeBar()
-	})
-	cx.Cleanup(func() {
-		if barTimer != nil {
-			barTimer()
-		}
+		titleHide.Show()
 	})
 
 	openDefault := func() {
@@ -839,12 +803,12 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 
 	titleBar := core.View{
 		TestID:       "viewer-titlebar",
-		OnMouseEnter: func(core.MouseEvent) { titleHover.Set(true) },
-		OnMouseLeave: func(core.MouseEvent) { titleHover.Set(false) },
+		OnMouseEnter: func(core.MouseEvent) { titleHover.Set(true); titleHide.Hover(true) },
+		OnMouseLeave: func(core.MouseEvent) { titleHover.Set(false); titleHide.Hover(false) },
 		StyleFunc: func() core.Style {
 			overlap := s.ctx.TitlebarOverlap.Get()
 			autoHide := s.ctx.TitlebarAutoHide.Get()
-			showBar := !autoHide || barVisible.Get()
+			showBar := !autoHide || titleHide.Visible.Get()
 
 			st := core.Style{
 				Direction:   core.Row,
