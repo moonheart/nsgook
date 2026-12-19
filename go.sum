@@ -59,8 +59,8 @@ github.com/makiuchi-d/gozxing v0.1.1 h1:xxqijhoedi+/lZlhINteGbywIrewVdVv2wl9r5O9
 github.com/makiuchi-d/gozxing v0.1.1/go.mod h1:eRIHbOjX7QWxLIDJoQuMLhuXg9LAuw6znsUtRkNw9DU=
 github.com/modelcontextprotocol/go-sdk v1.9.1 h1:rNIV7/c0NLIZpknHmxmdQsl8APoJOUpH/L+vf0NChvI=
 github.com/modelcontextprotocol/go-sdk v1.9.1/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
-github.com/nsgo-dev/nsgo v0.7.0 h1:FgBxBdPpr+Z5nFxN3E5vl4V5QCkBqwCcBAXb/o/Orb8=
-github.com/nsgo-dev/nsgo v0.7.0/go.mod h1:GQeiXjTPsaFQgaF7vIx87dJ0ZiMo9BqyQzcTAcYko0A=
+github.com/nsgo-dev/nsgo v0.7.1-nightly.20261218 h1:zdru+KO1PjpTQ5hlrL5Kxb93x2Z7W92QPgmPl1p9s+o=
+github.com/nsgo-dev/nsgo v0.7.1-nightly.20261218/go.mod h1:GQeiXjTPsaFQgaF7vIx87dJ0ZiMo9BqyQzcTAcYko0A=
 github.com/nsgo-dev/nsgo-rich v0.0.0-20261218093521-8fa8eaa871b2 h1:7mOz/xKFSIWfdeKYLciHvgZ9/wkTP6LQWn6k22tqkbE=
 github.com/nsgo-dev/nsgo-rich v0.0.0-20261218093521-8fa8eaa871b2/go.mod h1:OqQOzbdDAaxnIkVzoRmYr/cG1MyQNvDIqwRsvk/Jfbc=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
