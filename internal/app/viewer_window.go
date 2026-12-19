@@ -637,7 +637,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 	reloadBtn := core.Show{
 		When: func() bool { return s.ctrl.cfgSig.Get().ShowReload },
 		Then: func(cx *core.Scope) core.Node {
-			return noDrag(pluginui.IconButton{
+			return noDrag(ui.IconButton{
 				TestID:    "btn-reload",
 				Icon:      lucide.RotateCw,
 				LabelFunc: func() string { return locales.For(cx).WinReload() },
@@ -677,7 +677,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 			return !s.isDirSig.Get() && !strings.HasPrefix(p, "::")
 		},
 		Then: func(cx *core.Scope) core.Node {
-			return noDrag(pluginui.IconButton{
+			return noDrag(ui.IconButton{
 				TestID: "btn-open-with",
 				Icon:   lucide.FolderOpenDot,
 				LabelFunc: func() string {
@@ -712,7 +712,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 	maxBtn := core.Show{
 		When: func() bool { return s.ctx.CanResize.Get() },
 		Then: func(cx *core.Scope) core.Node {
-			return noDrag(pluginui.IconButton{
+			return noDrag(ui.IconButton{
 				TestID: "btn-maximize",
 				Icon: func() *core.SVG {
 					if desktop.Maximized(cx) {

@@ -603,6 +603,43 @@ func TestIconButtonShowsSelectedState(t *testing.T) {
 	}
 }
 
+func TestTitlebarButtonsShowTooltips(t *testing.T) {
+	fx := createFixtures(t)
+	mock := &mockSystem{assocName: "Editor"}
+
+	var sess *app.ViewerSession
+	a := nsgotest.StartApp(t, func(appCx *core.Scope) {
+		ctrl := app.Start(appCx, app.AppOptions{
+			Sys:          mock,
+			DisableHooks: true,
+			ConfigPath:   filepath.Join(t.TempDir(), "config.yaml"),
+		})
+		appCx.SetMainView(func(cx *core.Scope) core.Node {
+			sess = app.NewViewerSession(ctrl, cx, fx.pngF, app.PreviewOptions{})
+			return app.RenderViewerSurface(cx, sess, func() {})
+		})
+	}, nsgotest.Environment(core.Environment{OS: core.OSWindows, Idiom: core.IdiomDesktop}))
+
+	a.Post(func() { sess.Load(fx.pngF, "") })
+	a.WaitFor("id:btn-maximize", 2*time.Second)
+	a.Settle()
+
+	// The maximize and open-with buttons used to be pluginui.IconButton,
+	// which carries no tooltip; they are ui.IconButton now like their
+	// titlebar neighbours.
+	a.Hover("id:btn-maximize")
+	a.Advance(600 * time.Millisecond)
+	if !a.Exists("text:Maximize") {
+		t.Fatalf("expected a Maximize tooltip after hover, texts=%v", a.Texts())
+	}
+
+	a.Hover("id:btn-open-with")
+	a.Advance(600 * time.Millisecond)
+	if !a.Exists("text:Open With…") {
+		t.Fatalf("expected an Open With tooltip after hover, texts=%v", a.Texts())
+	}
+}
+
 func TestVideoTitlebarFollowsControlsAutoHide(t *testing.T) {
 	dir := t.TempDir()
 	mp4 := filepath.Join(dir, "clip.mp4")
