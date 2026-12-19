@@ -123,9 +123,11 @@ func (c *Context) Reset(path string, isDir bool) {
 	if c.TitlebarAutoHide != nil {
 		c.TitlebarAutoHide.Set(false)
 	}
-	if c.PointerInside != nil {
-		c.PointerInside.Set(false)
-	}
+	// PointerInside deliberately survives Reset: it is physical pointer
+	// presence maintained by the window root's enter/leave, not per-file
+	// preview state. Clearing it here would make every Track consumer
+	// (titlebar, media controls) hide and stay hidden until the pointer
+	// leaves and re-enters, since moves inside do not re-fire enter.
 	if c.MoreItems != nil {
 		c.MoreItems.Set(nil)
 	}

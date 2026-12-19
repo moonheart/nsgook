@@ -468,69 +468,16 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 		}
 	})
 
-	windowHover := core.NewSignal(cx, false)
-	titleHover := core.NewSignal(cx, false)
-
-	// The auto-hiding titlebar (video) shares the playback controls'
-	// driver (pluginui.AutoHide): pointer activity shows it, idle hides
-	// it, and hovering the bar itself keeps it. It is driven by activity
-	// and the bar's own Hover rather than Track's inside signal: on
-	// Windows the platform re-picks hover after layout commits from the
-	// still pointer's screen position, and over the window-drag strip
-	// that reports non-client, which fired leave-all on every commit and
-	// made the bar flicker when its visibility hung on enter/leave.
+	// The auto-hiding titlebar (video) uses the same driver as the
+	// playback controls (pluginui.AutoHide via Track): activity inside
+	// shows it, leaving the window hides it immediately, idle hides it
+	// after the delay, and hovering the bar itself keeps it up. This
+	// relies on platform hover staying stable over the window-drag
+	// strip (nsgo#4995); before that fix the post-commit hover re-pick
+	// reported the pointer gone there and enter/leave-driven visibility
+	// flickered, which is why this used to be activity-driven instead.
 	titleHide := pluginui.NewAutoHide(cx, 2500*time.Millisecond)
-	var lastActivity uint64
-	seenActivity := false
-	cx.Effect(func() {
-		activity := s.ctx.PointerActivity.Get()
-		if !s.ctx.TitlebarAutoHide.Get() {
-			seenActivity = false
-			return
-		}
-		if !seenActivity {
-			// Entering auto-hide: start hidden unless the pointer is
-			// already over the window, instead of flashing the bar on
-			// without any pointer activity.
-			seenActivity = true
-			lastActivity = activity
-			if titleHover.GetUntracked() || windowHover.GetUntracked() {
-				titleHide.Show()
-			} else {
-				titleHide.Hide()
-			}
-			return
-		}
-		if activity == lastActivity {
-			// Reran without new activity (e.g. a file switch toggles
-			// auto-hide off and on within one batch). This run stopping
-			// the previous run's computation also stops the hide timer
-			// armed inside it, so re-arm it when the bar is showing
-			// instead of leaving it stuck visible.
-			if titleHide.Visible.GetUntracked() {
-				titleHide.Show()
-			}
-			return
-		}
-		lastActivity = activity
-		titleHide.Show()
-	})
-	// Leaving the window hides the bar promptly, like the controls'
-	// Track hide on !inside, but debounced: over the window-drag strip
-	// the platform's post-commit hover re-pick reports the pointer gone
-	// while it is still inside, so an immediate hide would flicker. The
-	// re-pick's false pulses end as soon as the pointer moves again,
-	// which reruns this effect and stops the pending timer with it.
-	cx.Effect(func() {
-		if !s.ctx.TitlebarAutoHide.Get() || s.ctx.PointerInside.Get() {
-			return
-		}
-		cx.AfterFunc(600*time.Millisecond, func() {
-			if s.ctx.TitlebarAutoHide.GetUntracked() && !s.ctx.PointerInside.GetUntracked() {
-				titleHide.Hide()
-			}
-		})
-	})
+	titleHide.Track(cx, s.ctx.PointerInside, s.ctx.PointerActivity)
 
 	openDefault := func() {
 		p := s.pathSig.GetUntracked()
@@ -825,8 +772,8 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 
 	titleBar := core.View{
 		TestID:       "viewer-titlebar",
-		OnMouseEnter: func(core.MouseEvent) { titleHover.Set(true); titleHide.Hover(true) },
-		OnMouseLeave: func(core.MouseEvent) { titleHover.Set(false); titleHide.Hover(false) },
+		OnMouseEnter: func(core.MouseEvent) { titleHide.Hover(true) },
+		OnMouseLeave: func(core.MouseEvent) { titleHide.Hover(false) },
 		StyleFunc: func() core.Style {
 			overlap := s.ctx.TitlebarOverlap.Get()
 			autoHide := s.ctx.TitlebarAutoHide.Get()
@@ -995,7 +942,6 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 	return core.View{
 		TestID: "viewer-root",
 		OnMouseEnter: func(core.MouseEvent) {
-			windowHover.Set(true)
 			s.ctx.PointerInside.Set(true)
 			s.ctx.PointerActivity.Update(func(n uint64) uint64 { return n + 1 })
 		},
@@ -1003,7 +949,6 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 			s.ctx.PointerActivity.Update(func(n uint64) uint64 { return n + 1 })
 		},
 		OnMouseLeave: func(core.MouseEvent) {
-			windowHover.Set(false)
 			s.ctx.PointerInside.Set(false)
 		},
 		OnFileDragEnter: func() { s.dropHover.Set(true) },

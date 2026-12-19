@@ -561,7 +561,7 @@ func TestSystemAccentColorFlowsToChrome(t *testing.T) {
 	}
 }
 
-func TestVideoTitlebarSurvivesLeaveAllUntilIdle(t *testing.T) {
+func TestVideoTitlebarFollowsControlsAutoHide(t *testing.T) {
 	dir := t.TempDir()
 	mp4 := filepath.Join(dir, "clip.mp4")
 	if err := os.WriteFile(mp4, []byte("not really a video"), 0o644); err != nil {
@@ -604,26 +604,18 @@ func TestVideoTitlebarSurvivesLeaveAllUntilIdle(t *testing.T) {
 		t.Fatalf("hover video: titlebar opacity = %v, want 1", got)
 	}
 
-	// The Windows platform re-picks hover after layout commits and, over
-	// the window-drag strip, reports the pointer gone (leave-all) even
-	// though it never left. That alone must not hide the bar instantly
-	// (flicker), but a pointer that stays gone hides it after a short
-	// debounce, like the controls' hide on leaving the window.
+	// Leaving the window hides the bar immediately, like the playback
+	// controls (Track hides on !inside). Hover stability over the
+	// window-drag strip is the platform's job since nsgo#4995; the
+	// headless model has no re-pick to flap it.
 	a.HoverOut()
 	a.Settle()
-	if got := opacity("after leave-all"); got != 1 {
-		t.Fatalf("after leave-all: titlebar opacity = %v, want 1 within the exit debounce", got)
-	}
-	a.Advance(700 * time.Millisecond)
-	if got := opacity("after leave-all+debounce"); got != 0 {
-		t.Fatalf("after leave-all+debounce: titlebar opacity = %v, want 0", got)
+	if got := opacity("after leave window"); got != 0 {
+		t.Fatalf("after leave window: titlebar opacity = %v, want 0", got)
 	}
 
-	// Back inside, then switch files: switching resets and re-prepares
-	// auto-hide within one batch, which reruns the activity effect
-	// without new activity. Timers armed inside an effect are stopped
-	// when it re-runs, so the hide timer must be re-armed there instead
-	// of leaving the bar stuck visible.
+	// Back inside, then switch files while the idle timer is pending:
+	// the bar must still hide on idle afterwards, not stay stuck visible.
 	a.Hover("id:video-view")
 	a.Settle()
 	if got := opacity("hover again"); got != 1 {
