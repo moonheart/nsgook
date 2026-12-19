@@ -60,8 +60,12 @@ func (b IconButton) Render(cx *core.Scope) core.Node {
 		},
 		StyleFunc: func() core.Style {
 			return core.Style{
-				Hover:        &core.Style{Background: ui.Alpha(colors.Text(), 0.08)},
-				Active:       &core.Style{Background: ui.Alpha(colors.Text(), 0.14)},
+				Hover:  &core.Style{Background: ui.Alpha(colors.Text(), 0.08)},
+				Active: &core.Style{Background: ui.Alpha(colors.Text(), 0.14)},
+				// base.Button only reports Selected to assistive tech;
+				// Style.Selected is what paints a toggled button (loop,
+				// line numbers, tree mode, ...) as active.
+				Selected:     &core.Style{Background: ui.Alpha(colors.Accent(), 0.20)},
 				FocusVisible: ui.FocusRing(cx, -2),
 			}
 		},
@@ -257,7 +261,7 @@ func EmptyState(cx *core.Scope, icon func() *core.SVG, title, subtitle string) c
 	return core.View{
 		Style: core.Style{
 			FlexGrow:       1,
-			FlexShrink: core.Shrink(1),
+			FlexShrink:     core.Shrink(1),
 			AlignItems:     core.AlignCenter,
 			JustifyContent: core.JustifyCenter,
 			Padding:        core.All(24),

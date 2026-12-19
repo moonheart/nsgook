@@ -17,6 +17,7 @@ import (
 	"weak"
 
 	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/nsgotest"
 	"github.com/nsgo-dev/nsgo/ui"
 
@@ -558,6 +559,47 @@ func TestSystemAccentColorFlowsToChrome(t *testing.T) {
 	}
 	if got := probe.Style.Background; got != orange {
 		t.Fatalf("chrome accent = %#x, want the system accent %#x", got, orange)
+	}
+}
+
+func TestIconButtonShowsSelectedState(t *testing.T) {
+	var accent core.Color
+	var sel *core.Signal[bool]
+	a := nsgotest.Start(t, func(cx *core.Scope) core.Node {
+		accent = ui.ColorsOf(cx).Accent()
+		sel = core.NewSignal(cx, false)
+		return pluginui.IconButton{
+			Icon:     lucide.Repeat,
+			TestID:   "toggle",
+			Size:     26,
+			Selected: sel.Get,
+			OnPress:  func() { sel.Set(!sel.GetUntracked()) },
+		}
+	}, nsgotest.Environment(core.Environment{OS: core.OSWindows, Idiom: core.IdiomDesktop}))
+
+	a.Settle()
+	btn := a.Find("id:toggle")
+	if btn == nil {
+		t.Fatal("expected the toggle button to render")
+	}
+	if got := btn.Style.Background; got != 0 {
+		t.Fatalf("unselected background = %#x, want transparent", got)
+	}
+
+	// base.Button only reports Selected to assistive tech; the visual
+	// state comes from Style.Selected, which pluginui.IconButton must set.
+	a.Post(func() { sel.Set(true) })
+	a.Settle()
+	btn = a.Find("id:toggle")
+	if want := ui.Alpha(accent, 0.20); btn.Style.Background != want {
+		t.Fatalf("selected background = %#x, want %#x", btn.Style.Background, want)
+	}
+
+	a.Press("id:toggle")
+	a.Settle()
+	btn = a.Find("id:toggle")
+	if got := btn.Style.Background; got != 0 {
+		t.Fatalf("after click background = %#x, want transparent", got)
 	}
 }
 
