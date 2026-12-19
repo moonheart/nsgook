@@ -96,7 +96,11 @@ func looksLikeMermaid(s string) bool {
 		for _, kw := range []string{
 			"graph ", "flowchart ", "sequenceDiagram", "classDiagram",
 			"stateDiagram", "erDiagram", "gantt", "pie", "gitGraph",
-			"mindmap", "timeline", "journey", "quadrantChart",
+			"mindmap", "timeline", "journey", "userJourney", "quadrantChart",
+			"requirementDiagram", "kanban", "C4Context", "C4Container",
+			"C4Component", "C4Dynamic", "C4Deployment", "architecture-beta",
+			"block-beta", "sankey-beta", "packet-beta", "xychart-beta",
+			"radar-beta", "venn-beta", "treemap-beta",
 		} {
 			if strings.HasPrefix(l, kw) {
 				return true

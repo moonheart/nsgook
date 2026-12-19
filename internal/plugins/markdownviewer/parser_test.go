@@ -3,6 +3,9 @@ package markdownviewer
 import (
 	"strings"
 	"testing"
+
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/ui"
 )
 
 func TestExtractHeadingsSkipsCodeBlocks(t *testing.T) {
@@ -40,5 +43,32 @@ func TestConvertIPYNBAndMermaid(t *testing.T) {
 	mmd, lang := PrepareMarkdown("diagram.mmd", "flowchart LR\nA-->B\n")
 	if lang != "mermaid" || !strings.HasPrefix(mmd, "```mermaid\n") {
 		t.Fatalf("unexpected mermaid preparation: lang=%q md=%q", lang, mmd)
+	}
+
+	for _, src := range []string{
+		"kanban\n  Todo\n    Preparing\n",
+		"C4Context\n  title Sys\n",
+		"architecture-beta\n  group api(cloud)[API]\n",
+		"sankey-beta\nA,B,1\n",
+	} {
+		mmd2, lang2 := PrepareMarkdown("d.mmd", src)
+		if lang2 != "mermaid" || !strings.HasPrefix(mmd2, "```mermaid\n") {
+			t.Fatalf("expected mermaid wrapping for %q, got lang=%q md=%q", src, lang2, mmd2)
+		}
+	}
+}
+
+func TestDiagramThemeFollowsPalette(t *testing.T) {
+	orange := core.RGB(0xed5b00)
+	p := ui.Palette{
+		Inset: core.RGB(0x101010), Text: core.RGB(0x202020), Muted: core.RGB(0x303030),
+		Border: core.RGB(0x404040), Surface: core.RGB(0x505050), Raised: core.RGB(0x606060),
+		Accent: orange, AccentFill: core.RGB(0x707070), Danger: core.RGB(0x808080),
+		Up: core.RGB(0x909090), Warn: core.RGB(0xa0a0a0), Info: core.RGB(0xb0b0b0), Down: core.RGB(0xc0c0c0),
+	}
+	th := diagramTheme(p)
+	if th.Accent != orange || th.Background != p.Inset || th.SurfaceAlt != p.Raised ||
+		th.Series[0] != orange || th.Series[5] != p.Muted || th.Critical != p.Danger {
+		t.Fatalf("diagram theme does not follow palette: %+v", th)
 	}
 }

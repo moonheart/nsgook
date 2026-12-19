@@ -640,6 +640,43 @@ func TestTitlebarButtonsShowTooltips(t *testing.T) {
 	}
 }
 
+func TestStandaloneMermaidRendersDiagram(t *testing.T) {
+	dir := t.TempDir()
+	mmd := filepath.Join(dir, "flow.mmd")
+	if err := os.WriteFile(mmd, []byte("flowchart TD\n  A[Start] --> B[End]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mock := &mockSystem{assocName: "Editor"}
+
+	var sess *app.ViewerSession
+	a := nsgotest.StartApp(t, func(appCx *core.Scope) {
+		ctrl := app.Start(appCx, app.AppOptions{
+			Sys:          mock,
+			DisableHooks: true,
+			ConfigPath:   filepath.Join(t.TempDir(), "config.yaml"),
+		})
+		appCx.SetMainView(func(cx *core.Scope) core.Node {
+			sess = app.NewViewerSession(ctrl, cx, mmd, app.PreviewOptions{})
+			return app.RenderViewerSurface(cx, sess, func() {})
+		})
+	}, nsgotest.Environment(core.Environment{OS: core.OSWindows, Idiom: core.IdiomDesktop}))
+
+	a.Post(func() { sess.Load(mmd, "") })
+	a.WaitFor("id:viewer-titlebar", 2*time.Second)
+	a.Settle()
+
+	// The bare .mmd source must render as a diagram (canvas), not as a
+	// paragraph/code text of the source.
+	for _, s := range a.Texts() {
+		if strings.Contains(s, "flowchart") {
+			t.Fatalf("standalone mermaid source rendered as text: %q", s)
+		}
+	}
+	if len(a.Query("role:image")) == 0 {
+		t.Fatal("expected the diagram to draw on a canvas")
+	}
+}
+
 func TestVideoTitlebarFollowsControlsAutoHide(t *testing.T) {
 	dir := t.TempDir()
 	mp4 := filepath.Join(dir, "clip.mp4")

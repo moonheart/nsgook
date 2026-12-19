@@ -45,6 +45,34 @@ func (Plugin) CanHandle(path string) bool {
 	return textviewer.IsLikelyTextFile(path)
 }
 
+// diagramTheme maps the app palette onto a diagram theme so charts follow
+// the preview's appearance and system accent instead of diagram's own
+// built-in blue (diagram does not read the ui palette itself).
+func diagramTheme(c ui.Palette) *diagram.Theme {
+	return &diagram.Theme{
+		Background: c.Inset, Text: c.Text, Muted: c.Muted, Line: c.Border,
+		Surface: c.Surface, SurfaceAlt: c.Raised, Border: c.Border,
+		Accent: c.Accent, Critical: c.Danger,
+		Series:      [8]core.Color{c.Accent, c.Up, c.Warn, c.Danger, c.Info, c.Muted, c.AccentFill, c.Down},
+		Radius:      float32(ui.RadiusControl),
+		StrokeWidth: 1,
+	}
+}
+
+// themedDiagrams is the mermaid plugin with the app palette applied.
+func themedDiagrams() textview.Plugin {
+	return textview.Plugin{
+		CodeLanguage: "mermaid",
+		RenderCode: func(cx *core.Scope, code textview.CodeBlock) core.Node {
+			colors := ui.ColorsOf(cx)
+			return diagram.View{
+				Source:    code.Code,
+				ThemeFunc: func() *diagram.Theme { return diagramTheme(colors.Now()) },
+			}
+		},
+	}
+}
+
 func (Plugin) Prepare(path string, ctx *viewer.Context) {
 	ctx.PreferredSize = core.Size{Width: 900, Height: 680}
 	ctx.Title.Set(viewer.DisplayName(path))
@@ -211,7 +239,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			ui.TextView{
 				MarkdownFunc:     rendered.Get,
 				Highlighter:      hl,
-				Plugins:          []textview.Plugin{formula.Plugin(), diagram.Plugin()},
+				Plugins:          []textview.Plugin{formula.Plugin(), themedDiagrams()},
 				CodeBlockActions: []textview.CodeAction{{ID: textview.CopyAction}},
 				Selectable:       true,
 				OpenLinks:        true,
