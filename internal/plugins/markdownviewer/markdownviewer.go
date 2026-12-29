@@ -187,7 +187,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 							return core.Style{BorderColor: colors.Line()}
 						},
 						Children: []core.Node{
-							ui.Text(locales.For(cx).MdTocTitle(), 12, ui.Semibold, colors.Muted),
+							core.Text{
+								Content:   locales.For(cx).MdTocTitle(),
+								Style:     core.Style{FontSize: 12, FontWeight: ui.Semibold},
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+							},
 						},
 					},
 					core.Scroll{
@@ -278,7 +282,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			Size:    ui.SizeSmall,
 			OnPress: toggleRaw,
 		},
-		ui.Spacer{},
+		core.View{Style: core.Style{FlexGrow: 1}},
 		core.Text{
 			ContentFunc: func() string {
 				if cnt := len(headings.Get()); cnt > 0 {
@@ -287,7 +291,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				return strings.ToUpper(strings.TrimPrefix(filepath.Ext(path), "."))
 			},
 			Style:     core.Style{FontSize: 11},
-			StyleFunc: ui.Colored(colors.Muted),
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 		},
 	)
 

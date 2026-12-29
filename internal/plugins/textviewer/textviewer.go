@@ -232,7 +232,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					}
 				},
 				Children: []core.Node{
-					ui.IconOf(lucide.TriangleAlert, 14, colors.Warn),
+					core.Icon{
+						SVGFunc:   lucide.TriangleAlert,
+						Style:     core.Style{Width: core.Pt(14), Height: core.Pt(14)},
+						StyleFunc: func() core.Style { return core.Style{Color: colors.Warn()} },
+					},
 					core.Text{
 						ContentFunc: func() string {
 							return locales.For(cx).TextTruncated(
@@ -241,7 +245,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 							)
 						},
 						Style:     core.Style{FontSize: 12, FlexGrow: 1, FlexShrink: core.Shrink(1)},
-						StyleFunc: ui.Colored(colors.Text),
+						StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 					},
 					ui.Button{
 						Text:    locales.For(cx).TextLoadFull(),
@@ -258,7 +262,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 		When: showSearch.Get,
 		Then: func(cx *core.Scope) core.Node {
 			return pluginui.Toolbar(cx,
-				ui.IconOf(lucide.Search, 14, colors.Muted),
+				core.Icon{
+					SVGFunc:   lucide.Search,
+					Style:     core.Style{Width: core.Pt(14), Height: core.Pt(14)},
+					StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+				},
 				ui.Input{
 					Ref:         searchInputRef,
 					Value:       searchQuery.Get,
@@ -280,7 +288,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						return fmt.Sprintf("%d/%d", cur, r.Count)
 					},
 					Style:     core.Style{FontSize: 11, FontFamily: ui.Mono, MinWidth: core.Pt(40)},
-					StyleFunc: ui.Colored(colors.Muted),
+					StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 				},
 				pluginui.IconButton{
 					Icon:    lucide.ChevronUp,
@@ -294,7 +302,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					Size:    24,
 					OnPress: func() { edRef.Run(editor.FindNext) },
 				},
-				ui.Spacer{},
+				core.View{Style: core.Style{FlexGrow: 1}},
 				pluginui.IconButton{
 					Icon:    lucide.X,
 					Label:   locales.For(cx).WinClose(),
@@ -361,9 +369,9 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				return locales.For(cx).TextLinesLabel(strconv.Itoa(lines), encoding.Get())
 			},
 			Style:     core.Style{FontSize: 11},
-			StyleFunc: ui.Colored(colors.Muted),
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 		},
-		ui.Spacer{},
+		core.View{Style: core.Style{FlexGrow: 1}},
 		core.Show{
 			When: func() bool { return lang.Get() != "" },
 			Then: func(*core.Scope) core.Node {

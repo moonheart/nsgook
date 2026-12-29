@@ -163,7 +163,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 	}
 
 	toolbar := pluginui.Toolbar(cx,
-		ui.Text(tr.HexOffset()+":", 12, ui.Medium, colors.Muted),
+		core.Text{
+			Content:   tr.HexOffset() + ":",
+			Style:     core.Style{FontSize: 12, FontWeight: ui.Medium},
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+		},
 		ui.Input{
 			Value:       gotoText.Get,
 			OnChange:    gotoText.Set,
@@ -177,14 +181,14 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			Size:    ui.SizeSmall,
 			OnPress: jumpTo,
 		},
-		ui.Spacer{},
+		core.View{Style: core.Style{FlexGrow: 1}},
 		core.Text{
 			ContentFunc: func() string {
 				sz := uint64(max(0, fileSize.Get()))
 				return locales.For(cx).HexSize(viewer.FormatBytes(sz), strconv.FormatInt(fileSize.Get(), 10))
 			},
 			Style:     core.Style{FontSize: 11, FontFamily: ui.Mono},
-			StyleFunc: ui.Colored(colors.Muted),
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 		},
 	)
 
@@ -232,7 +236,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 									return fmt.Sprintf("%08X", int64(row.Index())*16)
 								},
 								Style:     core.Style{FontSize: 12, FontFamily: ui.Mono, Width: core.Pt(76)},
-								StyleFunc: ui.Colored(colors.Accent),
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Accent()} },
 							},
 							core.Text{
 								ContentFunc: func() string {
@@ -241,7 +245,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 									return hexStr
 								},
 								Style:     core.Style{FontSize: 12, FontFamily: ui.Mono, FlexGrow: 1},
-								StyleFunc: ui.Colored(colors.Text),
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 							},
 							core.Text{
 								ContentFunc: func() string {
@@ -250,7 +254,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 									return asciiStr
 								},
 								Style:     core.Style{FontSize: 12, FontFamily: ui.Mono, Width: core.Pt(140)},
-								StyleFunc: ui.Colored(colors.Muted),
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 							},
 						},
 					},
@@ -284,7 +288,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 									return fmt.Sprintf("%s · 0x%X", locales.For(cx).HexInspector(), selectedOffset.Get())
 								},
 								Style:     core.Style{FontSize: 12, FontWeight: ui.Semibold},
-								StyleFunc: ui.Colored(colors.Text),
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 							},
 							core.Dynamic(func(cx *core.Scope) core.Node {
 								fields := DecodeInspector(inspectorSlice.Get())

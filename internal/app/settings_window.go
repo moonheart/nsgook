@@ -343,7 +343,7 @@ func RenderSettingsSurface(cx *core.Scope, ctrl *Controller, onClose func()) cor
 										core.Text{
 											ContentFunc: func() string { return strconv.Itoa(int(cfgSig.Get().TextFontSize)) + " pt" },
 											Style:       core.Style{FontSize: 12, Width: core.Pt(38), TextAlign: core.TextAlignEnd},
-											StyleFunc:   ui.Colored(colors.Muted),
+											StyleFunc:   func() core.Style { return core.Style{Color: colors.Muted()} },
 										},
 									},
 								},
@@ -424,7 +424,7 @@ func RenderSettingsSurface(cx *core.Scope, ctrl *Controller, onClose func()) cor
 										core.Text{
 											ContentFunc: func() string { return fmt.Sprintf("%.0f%%", cfgSig.Get().VideoVolume*100) },
 											Style:       core.Style{FontSize: 12, Width: core.Pt(38), TextAlign: core.TextAlignEnd},
-											StyleFunc:   ui.Colored(colors.Muted),
+											StyleFunc:   func() core.Style { return core.Style{Color: colors.Muted()} },
 										},
 									},
 								},

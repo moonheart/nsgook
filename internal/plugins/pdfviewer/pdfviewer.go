@@ -208,12 +208,24 @@ func renderMetadataFallback(cx *core.Scope, path string, meta PDFMeta, colors ui
 					core.View{
 						Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 12},
 						Children: []core.Node{
-							ui.IconOf(lucide.FileText, 36, colors.Accent),
-							ui.Text(viewer.DisplayName(path), 18, ui.Semibold, colors.Text),
+							core.Icon{
+								SVGFunc:   lucide.FileText,
+								Style:     core.Style{Width: core.Pt(36), Height: core.Pt(36)},
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Accent()} },
+							},
+							core.Text{
+								Content:   viewer.DisplayName(path),
+								Style:     core.Style{FontSize: 18, FontWeight: ui.Semibold},
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
+							},
 						},
 					},
 					pluginui.SectionCard(cx, tr.PdfSummary(), rows, tr.CommonCopy(), func(text string) { cx.SetClipboard(text) }),
-					ui.Text(tr.WebUnavailable(), 12, ui.Regular, colors.Muted),
+					core.Text{
+						Content:   tr.WebUnavailable(),
+						Style:     core.Style{FontSize: 12, FontWeight: ui.Regular},
+						StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+					},
 				},
 			},
 		},

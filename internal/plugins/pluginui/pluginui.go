@@ -66,10 +66,14 @@ func (b IconButton) Render(cx *core.Scope) core.Node {
 				// Style.Selected is what paints a toggled button (loop,
 				// line numbers, tree mode, ...) as active.
 				Selected:     &core.Style{Background: ui.Alpha(colors.Accent(), 0.20)},
-				FocusVisible: ui.FocusRing(cx, -2),
+				FocusVisible: ui.FocusRing(-2),
 			}
 		},
-		Children: []core.Node{ui.IconOf(b.Icon, iconSize, tint)},
+		Children: []core.Node{core.Icon{
+			SVGFunc:   b.Icon,
+			Style:     core.Style{Width: core.Pt(iconSize), Height: core.Pt(iconSize)},
+			StyleFunc: func() core.Style { return core.Style{Color: tint()} },
+		}},
 	}
 }
 
@@ -178,7 +182,11 @@ func SectionCard(cx *core.Scope, title string, rows []KV, copyLabel string, onCo
 	colors := ui.ColorsOf(cx)
 	var items []core.Node
 	if title != "" {
-		items = append(items, ui.Text(title, 13, ui.Semibold, colors.Text))
+		items = append(items, core.Text{
+			Content:   title,
+			Style:     core.Style{FontSize: 13, FontWeight: ui.Semibold},
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
+		})
 	}
 	for i, row := range rows {
 		r := row
@@ -199,13 +207,13 @@ func SectionCard(cx *core.Scope, title string, rows []KV, copyLabel string, onCo
 				core.Text{
 					Content:   r.Key,
 					Style:     core.Style{Width: core.Pt(130), FlexShrink: core.NoShrink, FontSize: 12, FontWeight: ui.Medium},
-					StyleFunc: ui.Colored(colors.Muted),
+					StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 				},
 				core.Text{
 					Content:    r.Value,
 					Selectable: core.SelectableOn,
 					Style:      core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), FontSize: 12},
-					StyleFunc:  ui.Colored(colors.Text),
+					StyleFunc:  func() core.Style { return core.Style{Color: colors.Text()} },
 				},
 			},
 		}
@@ -242,20 +250,24 @@ func EmptyState(cx *core.Scope, icon func() *core.SVG, title, subtitle string) c
 	colors := ui.ColorsOf(cx)
 	var children []core.Node
 	if icon != nil {
-		children = append(children, ui.IconOf(icon, 44, colors.Faint))
+		children = append(children, core.Icon{
+			SVGFunc:   icon,
+			Style:     core.Style{Width: core.Pt(44), Height: core.Pt(44)},
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Faint()} },
+		})
 	}
 	if title != "" {
 		children = append(children, core.Text{
 			Content:   title,
 			Style:     core.Style{FontSize: 15, FontWeight: ui.Semibold, TextAlign: core.TextAlignCenter},
-			StyleFunc: ui.Colored(colors.Text),
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 		})
 	}
 	if subtitle != "" {
 		children = append(children, core.Text{
 			Content:   subtitle,
 			Style:     core.Style{FontSize: 12, TextAlign: core.TextAlignCenter},
-			StyleFunc: ui.Colored(colors.Muted),
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 		})
 	}
 	return core.View{

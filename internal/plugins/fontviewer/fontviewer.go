@@ -122,7 +122,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			Size:    ui.SizeSmall,
 			OnPress: func() { glyphMode.Set(true) },
 		},
-		ui.Spacer{},
+		core.View{Style: core.Style{FlexGrow: 1}},
 		core.Show{
 			When: func() bool { return infoSig.Get() != nil },
 			Then: func(*core.Scope) core.Node {
@@ -177,7 +177,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								},
 								StyleFunc: func() core.Style { return core.Style{BorderColor: colors.Line()} },
 								Children: []core.Node{
-									ui.Text(fmt.Sprintf("%.0f pt", ptSize), 11, ui.Medium, colors.Muted),
+									core.Text{
+										Content:   fmt.Sprintf("%.0f pt", ptSize),
+										Style:     core.Style{FontSize: 11, FontWeight: ui.Medium},
+										StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+									},
 									core.Text{
 										Content:    txt,
 										Selectable: core.SelectableOn,
@@ -188,7 +192,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 											FlexGrow:   1,
 											FlexShrink: core.Shrink(1),
 										},
-										StyleFunc: ui.Colored(colors.Text),
+										StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 									},
 								},
 							})
@@ -277,12 +281,12 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								core.Text{
 									Content:   glyph,
 									Style:     core.Style{FontSize: 22, FontFamily: fam},
-									StyleFunc: ui.Colored(colors.Text),
+									StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 								},
 								core.Text{
 									Content:   code,
 									Style:     core.Style{FontSize: 9, FontFamily: ui.Mono},
-									StyleFunc: ui.Colored(colors.Muted),
+									StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 								},
 							},
 						},

@@ -252,7 +252,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			Placeholder: locales.For(cx).ArchSearchPlaceholder(),
 			Style:       core.Style{Width: core.Pt(220)},
 		},
-		ui.Spacer{},
+		core.View{Style: core.Style{FlexGrow: 1}},
 		core.Text{
 			ContentFunc: func() string {
 				a := archSig.Get()
@@ -270,7 +270,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				)
 			},
 			Style:     core.Style{FontSize: 11},
-			StyleFunc: ui.Colored(colors.Muted),
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 		},
 	)
 
@@ -382,22 +382,26 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 								MinWidth:   core.Pt(0),
 							},
 							Children: []core.Node{
-								ui.IconOf(icon, 14, func() core.Color {
-									if isDir {
-										return colors.Accent()
-									}
-									return colors.Muted()
-								}),
+								core.Icon{
+									SVGFunc: icon,
+									Style:   core.Style{Width: core.Pt(14), Height: core.Pt(14)},
+									StyleFunc: func() core.Style {
+										if isDir {
+											return core.Style{Color: colors.Accent()}
+										}
+										return core.Style{Color: colors.Muted()}
+									},
+								},
 								core.Text{
 									Content:   label,
 									MaxLines:  1,
 									Style:     core.Style{FontSize: 12, FlexGrow: 1, FlexShrink: core.Shrink(1)},
-									StyleFunc: ui.Colored(colors.Text),
+									StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 								},
 								core.Text{
 									Content:   sizeStr,
 									Style:     core.Style{FontSize: 11, FlexShrink: core.NoShrink},
-									StyleFunc: ui.Colored(colors.Muted),
+									StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 								},
 							},
 						}
@@ -423,7 +427,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 							ContentFunc: selectedPath.Get,
 							MaxLines:    1,
 							Style:       core.Style{FontSize: 12, FontWeight: ui.Medium, FlexGrow: 1, FlexShrink: core.Shrink(1)},
-							StyleFunc:   ui.Colored(colors.Text),
+							StyleFunc:   func() core.Style { return core.Style{Color: colors.Text()} },
 						},
 					)
 				},
@@ -441,7 +445,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 										ContentFunc: previewText.Get,
 										Selectable:  core.SelectableOn,
 										Style:       core.Style{FontSize: 12, FontFamily: ui.Mono, LineHeight: 18},
-										StyleFunc:   ui.Colored(colors.Text),
+										StyleFunc:   func() core.Style { return core.Style{Color: colors.Text()} },
 									},
 								},
 							},
@@ -451,7 +455,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					return core.View{
 						Style: core.Style{
 							FlexGrow:       1,
-							FlexShrink: core.Shrink(1),
+							FlexShrink:     core.Shrink(1),
 							Padding:        core.All(14),
 							AlignItems:     core.AlignCenter,
 							JustifyContent: core.JustifyCenter,

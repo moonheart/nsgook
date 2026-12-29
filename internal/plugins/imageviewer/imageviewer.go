@@ -516,12 +516,12 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			core.Text{
 				ContentFunc: func() string { return fmt.Sprintf("%.0f%%", cam.Zoom()*100) },
 				Style:       core.Style{FontSize: 11, FontFamily: ui.Mono, MinWidth: core.Pt(42), TextAlign: core.TextAlignCenter},
-				StyleFunc:   ui.Colored(colors.Text),
+				StyleFunc:   func() core.Style { return core.Style{Color: colors.Text()} },
 			},
 			pluginui.IconButton{Icon: lucide.ZoomIn, Label: locales.For(cx).ImgZoomIn(), Size: 26, OnPress: cam.ZoomIn},
 			ui.Button{Text: locales.For(cx).ImgZoomFit(), Variant: ui.ButtonGhost, Size: ui.SizeSmall, OnPress: cam.Fit},
 			ui.Button{Text: locales.For(cx).ImgZoomActual(), Variant: ui.ButtonGhost, Size: ui.SizeSmall, OnPress: zoomActual},
-			core.View{Style: core.Style{Width: core.Pt(1), Height: core.Pt(16), Margin: core.Symmetric(0, 2)}, StyleFunc: ui.Filled(colors.Line)},
+			core.View{Style: core.Style{Width: core.Pt(1), Height: core.Pt(16), Margin: core.Symmetric(0, 2)}, StyleFunc: func() core.Style { return core.Style{Background: colors.Line()} }},
 			pluginui.IconButton{Icon: lucide.RotateCcw, Label: locales.For(cx).ImgRotateLeft(), Size: 26, OnPress: func() {
 				turns.Update(func(n int) int { return n + 3 })
 				bumpVersion()

@@ -117,7 +117,7 @@ func (MediaInfoPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 			core.Text{
 				Content:   "SHA-256",
 				Style:     core.Style{Width: core.Pt(130), FlexShrink: core.NoShrink, FontSize: 12, FontWeight: ui.Medium},
-				StyleFunc: ui.Colored(colors.Muted),
+				StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 			},
 			core.Show{
 				When: func() bool { return hashState.Get() == "" },
@@ -138,7 +138,11 @@ func (MediaInfoPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 						Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6},
 						Children: []core.Node{
 							ui.Spinner{Size: 14},
-							ui.Text(locales.For(cx).InfoComputingHash(), 12, ui.Regular, colors.Muted),
+							core.Text{
+								Content:   locales.For(cx).InfoComputingHash(),
+								Style:     core.Style{FontSize: 12, FontWeight: ui.Regular},
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+							},
 						},
 					}
 				},
@@ -157,7 +161,7 @@ func (MediaInfoPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 								MaxLines:    1,
 								Selectable:  core.SelectableOn,
 								Style:       core.Style{FontSize: 11, FontFamily: ui.Mono, FlexShrink: core.Shrink(1)},
-								StyleFunc:   ui.Colored(colors.Text),
+								StyleFunc:   func() core.Style { return core.Style{Color: colors.Text()} },
 							},
 							pluginui.IconButton{
 								Icon:     lucide.Copy,

@@ -124,11 +124,12 @@ func (Model3DPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) core
 			yaw.Set(startYaw + float64(ev.Translation.X)*0.012)
 			pitch.Set(max(-1.45, min(1.45, startPitch+float64(ev.Translation.Y)*0.012)))
 		},
-		OnWheel: func(ev core.WheelEvent) {
+		OnWheel: func(ev core.WheelEvent) bool {
 			zoom.Update(func(z float64) float64 {
 				nz := z * (1 - float64(ev.Delta.Y)*0.0015)
 				return max(0.25, min(6.0, nz))
 			})
+			return true
 		},
 		Children: []core.Node{
 			core.Canvas{
@@ -237,7 +238,7 @@ func (Model3DPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) core
 			OnPress: func() { wireframe.Set(true) },
 		},
 		pluginui.IconButton{Icon: lucide.RotateCcw, Label: locales.For(cx).ModelResetView(), Size: 26, OnPress: resetView},
-		ui.Spacer{},
+		core.View{Style: core.Style{FlexGrow: 1}},
 		core.Text{
 			ContentFunc: func() string {
 				m := meshSig.Get()
@@ -247,7 +248,7 @@ func (Model3DPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) core
 				return locales.For(cx).ModelStats(strconv.Itoa(len(m.Vertices)), strconv.Itoa(len(m.Faces)))
 			},
 			Style:     core.Style{FontSize: 11},
-			StyleFunc: ui.Colored(colors.Muted),
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 		},
 	)
 

@@ -266,14 +266,18 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 	})
 
 	toolbar := pluginui.Toolbar(cx,
-		ui.IconOf(lucide.Search, 14, colors.Muted),
+		core.Icon{
+			SVGFunc:   lucide.Search,
+			Style:     core.Style{Width: core.Pt(14), Height: core.Pt(14)},
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+		},
 		ui.Input{
 			Value:       filter.Get,
 			OnChange:    filter.Set,
 			Placeholder: locales.For(cx).CsvFilterPlaceholder(),
 			Style:       core.Style{Width: core.Pt(220)},
 		},
-		ui.Spacer{},
+		core.View{Style: core.Style{FlexGrow: 1}},
 		ui.Checkbox{
 			Text:     locales.For(cx).CsvHasHeader(),
 			Checked:  hasHeader.Get,
@@ -307,9 +311,9 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				return locales.For(cx).CsvStats(strconv.Itoa(len(viewRows.Get())), strconv.Itoa(parsed.Get().NumCols))
 			},
 			Style:     core.Style{FontSize: 11},
-			StyleFunc: ui.Colored(colors.Muted),
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 		},
-		ui.Spacer{},
+		core.View{Style: core.Style{FlexGrow: 1}},
 		ui.Badge{
 			TextFunc: func() string {
 				switch parsed.Get().Delimiter {

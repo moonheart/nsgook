@@ -102,7 +102,7 @@ func (ThumbnailPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 				core.View{
 					Style: core.Style{
 						FlexGrow:       1,
-						FlexShrink: core.Shrink(1),
+						FlexShrink:     core.Shrink(1),
 						Padding:        core.All(20),
 						AlignItems:     core.AlignCenter,
 						JustifyContent: core.JustifyCenter,
@@ -121,12 +121,16 @@ func (ThumbnailPlugin) View(cx *core.Scope, path string, ctx *viewer.Context) co
 					},
 				},
 				pluginui.StatusBar(cx,
-					ui.Text(extLabel, 11, ui.Medium, colors.Muted),
-					ui.Spacer{},
+					core.Text{
+						Content:   extLabel,
+						Style:     core.Style{FontSize: 11, FontWeight: ui.Medium},
+						StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+					},
+					core.View{Style: core.Style{FlexGrow: 1}},
 					core.Text{
 						ContentFunc: sizeSig.Get,
 						Style:       core.Style{FontSize: 11},
-						StyleFunc:   ui.Colored(colors.Muted),
+						StyleFunc:   func() core.Style { return core.Style{Color: colors.Muted()} },
 					},
 				),
 			)

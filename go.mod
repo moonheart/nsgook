@@ -4,8 +4,8 @@ go 1.27.5
 
 require (
 	github.com/andybalholm/brotli v1.3.0
-	github.com/nsgo-dev/nsgo v0.7.1-nightly.20261218
-	github.com/nsgo-dev/nsgo-rich v0.0.0-20261218093521-8fa8eaa871b2
+	github.com/nsgo-dev/nsgo v0.8.0
+	github.com/nsgo-dev/nsgo-rich v0.0.0-20261229071841-cc8e26d3ad3b
 	github.com/xuri/excelize/v2 v2.11.1
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/image v0.49.0

@@ -765,7 +765,7 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 				},
 				MaxLines:  1,
 				Style:     core.Style{FontSize: 12, FontWeight: ui.Semibold, TextAlign: core.TextAlignCenter},
-				StyleFunc: ui.Colored(colors.Text),
+				StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 			},
 		},
 	}
@@ -863,7 +863,11 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 					core.View{
 						Style:     core.Style{Padding: core.Symmetric(8, 12), Borders: core.Edges{Bottom: 1}, FlexShrink: core.NoShrink},
 						StyleFunc: func() core.Style { return core.Style{Background: ui.TintsOf(cx).Danger(), BorderColor: colors.Line()} },
-						Children:  []core.Node{ui.Text(msg, 12, ui.Medium, colors.Danger)},
+						Children: []core.Node{core.Text{
+							Content:   msg,
+							Style:     core.Style{FontSize: 12, FontWeight: ui.Medium},
+							StyleFunc: func() core.Style { return core.Style{Color: colors.Danger()} },
+						}},
 					},
 					infopanel.New().View(cx, curPath, s.ctx),
 				)
@@ -902,7 +906,11 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 						},
 						Children: []core.Node{
 							ui.Spinner{Size: 22},
-							ui.Text(locales.For(cx).WinLoading(), 12, ui.Medium, colors.Muted),
+							core.Text{
+								Content:   locales.For(cx).WinLoading(),
+								Style:     core.Style{FontSize: 12, FontWeight: ui.Medium},
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+							},
 						},
 					},
 				},
@@ -933,7 +941,11 @@ func RenderViewerSurface(cx *core.Scope, s *ViewerSession, onClose func()) core.
 					}
 				},
 				Children: []core.Node{
-					ui.Text(locales.For(cx).WinDropHint(), 14, ui.Semibold, colors.Accent),
+					core.Text{
+						Content:   locales.For(cx).WinDropHint(),
+						Style:     core.Style{FontSize: 14, FontWeight: ui.Semibold},
+						StyleFunc: func() core.Style { return core.Style{Color: colors.Accent()} },
+					},
 				},
 			}
 		},

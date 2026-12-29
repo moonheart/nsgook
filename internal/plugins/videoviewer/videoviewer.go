@@ -330,7 +330,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					return FormatClock(time.Duration(posMs.Get()) * time.Millisecond)
 				},
 				Style:     core.Style{FontSize: 11, FontFamily: ui.Mono, MinWidth: core.Pt(42)},
-				StyleFunc: ui.Colored(colors.Muted),
+				StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 			},
 			core.View{
 				Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(80)},
@@ -365,7 +365,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					return FormatClock(time.Duration(durMs.Get()) * time.Millisecond)
 				},
 				Style:     core.Style{FontSize: 11, FontFamily: ui.Mono, MinWidth: core.Pt(42), TextAlign: core.TextAlignEnd},
-				StyleFunc: ui.Colored(colors.Muted),
+				StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 			},
 			pluginui.IconButton{
 				Icon: func() *core.SVG {
@@ -432,7 +432,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 							core.Text{
 								ContentFunc: func() string { return fmt.Sprintf("%.2g×", rate.Get()) },
 								Style:       core.Style{FontSize: 12, FontWeight: ui.Medium},
-								StyleFunc:   ui.Colored(colors.Text),
+								StyleFunc:   func() core.Style { return core.Style{Color: colors.Text()} },
 							},
 						},
 					},
@@ -504,7 +504,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 										}
 									},
 									Else: func(*core.Scope) core.Node {
-										return ui.IconOf(lucide.Music, 44, colors.Accent)
+										return core.Icon{
+											SVGFunc:   lucide.Music,
+											Style:     core.Style{Width: core.Pt(44), Height: core.Pt(44)},
+											StyleFunc: func() core.Style { return core.Style{Color: colors.Accent()} },
+										}
 									},
 								},
 							},
@@ -521,7 +525,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 									},
 									MaxLines:  2,
 									Style:     core.Style{FontSize: 18, FontWeight: ui.Bold},
-									StyleFunc: ui.Colored(colors.Text),
+									StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
 								},
 								core.Show{
 									When: func() bool { return meta.Get().Artist != "" },
@@ -530,7 +534,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 											ContentFunc: func() string { return meta.Get().Artist },
 											MaxLines:    1,
 											Style:       core.Style{FontSize: 13},
-											StyleFunc:   ui.Colored(colors.Muted),
+											StyleFunc:   func() core.Style { return core.Style{Color: colors.Muted()} },
 										}
 									},
 								},
@@ -541,7 +545,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 											ContentFunc: func() string { return meta.Get().Album },
 											MaxLines:    1,
 											Style:       core.Style{FontSize: 12},
-											StyleFunc:   ui.Colored(colors.Muted),
+											StyleFunc:   func() core.Style { return core.Style{Color: colors.Muted()} },
 										}
 									},
 								},
@@ -633,7 +637,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						return core.Text{
 							ContentFunc: mediaErr.Get,
 							Style:       core.Style{FontSize: 12},
-							StyleFunc:   ui.Colored(colors.Danger),
+							StyleFunc:   func() core.Style { return core.Style{Color: colors.Danger()} },
 						}
 					},
 				},

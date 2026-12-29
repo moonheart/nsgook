@@ -559,43 +559,449 @@ var keyOfText = [numTexts]string{
 	"commonFilter",
 }
 
-// textsEn are the messages without arguments in en.
-var textsEn = i18n.NewTexts("NSGookNSGook is running in the background. Select a file and press Space to preview.Preview File…Settings…Open Data FolderRun at StartupClose When Focus LostRestartQuitStay on TopPrevent Closing (Pin)Disable \"Close When Focus Lost\" to unpin, or close directly.Open With…Reveal in File ManagerReveal / ShareReloadMoreMaximizeRestoreCloseCopy PathPath copied to clipboardSettings…Drop a file or folder here to previewThis file type is blocked by your extension filter.Loading preview…SettingsSearch settingsSearch…ResultsNo matching settings.CloseGeneralAppearanceViewersExtensionsPluginsBehaviorStartup & TrayWindow & MaterialLanguage & ThemeText & Code ViewerMarkdown ViewerImage ViewerAudio & Video ViewerFont ViewerExtension FilterAllowed & Blocked ListsRegistered ViewersShow tray iconKeep an icon in the system notification area.Run at loginStart NSGook automatically when you sign in.Close when focus lostAutomatically close the unpinned preview window when another app takes focus.Close on Space release (hold ≥ 750 ms)Hold Space to peek at a file and release to close.Focus preview window on openActivate the preview window instead of keeping focus in the file manager.Always on top by defaultKeep new preview windows above other windows.Show preview window in taskbarDisplay the preview window in the taskbar and window switcher.Show Reload button in title barAdd a dedicated reload button next to the Open action.Auto-reload on file changeRefresh the preview automatically when the file changes on disk.Translucent backdropUse system Acrylic/Mica translucency behind the preview window when supported.Backdrop styleChoose the window backdrop material on Windows 11/10.AutoSolid (None)MicaAcrylicMica Alt (Tabbed)ThemeFollow the system appearance or force light or dark mode.Follow systemLightDarkLanguageDisplay language for menus, settings, and viewer controls.Follow systemEnglish简体中文Show line numbersDisplay line numbers in the text and code viewer (Alt+L).Word wrapWrap long lines to fit the window width (Alt+Z).Editor font sizeFont size in points for plain text and code previews.Show table of contentsDisplay the heading outline sidebar when opening Markdown files (Ctrl+Shift+L).Checkered transparency gridShow a checkerboard behind transparent images.Render SVG in web engineUse the platform WebView when available for crisp interactive SVG previews.Loop playbackRestart video and audio playback automatically at the end.Default volumeInitial volume percentage for media playback.Default font preview modeChoose specimen pangrams or glyph grid on open.SpecimenGlyph GridAllowlist modeWhen enabled, only extensions in the allowlist can be previewed. Otherwise the blocklist is used.Allowed extensionsComma or semicolon separated extensions (e.g. .txt, .md, .png).Blocked extensionsComma or semicolon separated extensions (e.g. .insv).Apply filter listsFolderDriveFileCounting items…Compute SHA-256Computing…Copy SHA-256SHA-256 copied to clipboardTypePermissionsView as TextView as Binary (Hex)View File / Media InfoZoom InZoom OutFit1:1Rotate LeftRotate RightFlip HorizontalFlip VerticalToggle Transparency GridCopy ImageImage copied to clipboardImage DetailsLine Numbers (Alt+L)Word Wrap (Alt+Z)Find (Ctrl+F)Find in file…Next MatchPrevious MatchDiff ViewPretty Format JSON/XMLLoad Full FileTable of Contents (Ctrl+Shift+L)Source / RenderedOutlineFilter rows…First row is headerBackForwardReloadOpen in BrowserSource / WebWebView is unavailable on this target; showing file summary.PDF DocumentPagesPDF VersionTitleAuthorPlayPauseMuteUnmuteLoopSpeedNo lyricsTree ViewList ViewSearch archive entries…NameSizePackedModifiedSelect an entry to preview its text or image contents.Entry is too large for inline preview.SpecimenGlyphsType custom preview text…FamilyStyleVersionGlyphsOffsetHex offset (e.g. 0x1A0)GoData InspectorUTF-8 / ASCIISummarySectionsImportsExportsSymbolsModulesStreamsTablesSlidesSheetsAttachmentsPermissionsDetailsValidExpiredNot Yet ValidEmpty sheetWireframeShadedReset ViewCopyCopied to clipboardErrorPreview is unavailable for this format.Open ExternallyEmptyFilter…",
-	[]uint16{
-		6, 78, 15, 11, 16, 14, 21, 7, 4, 11, 21, 60, 12, 22, 14, 6,
-		4, 8, 7, 5, 9, 24, 11, 37, 51, 18, 8, 15, 9, 7, 21, 5,
-		7, 10, 7, 10, 7, 8, 14, 17, 16, 18, 15, 12, 20, 11, 16, 23,
-		18, 14, 45, 12, 44, 21, 77, 40, 50, 28, 73, 24, 45, 30, 62, 31,
-		54, 26, 64, 20, 78, 14, 53, 4, 12, 4, 7, 17, 5, 57, 13, 5,
-		4, 8, 58, 13, 7, 12, 17, 57, 9, 48, 16, 53, 22, 79, 27, 46,
-		24, 75, 13, 58, 14, 45, 25, 47, 8, 10, 14, 97, 18, 63, 18, 53,
-		18, 6, 5, 4, 17, 15, 12, 12, 27, 4, 11, 12, 20, 22, 7, 8,
-		3, 3, 11, 12, 15, 13, 24, 10, 25, 13, 20, 17, 13, 15, 10, 14,
-		9, 22, 14, 32, 17, 7, 14, 19, 4, 7, 6, 15, 12, 60, 12, 5,
-		11, 5, 6, 4, 5, 4, 6, 4, 5, 9, 9, 9, 25, 4, 4, 6,
-		8, 54, 38, 8, 6, 27, 6, 5, 7, 6, 6, 23, 2, 14, 13, 7,
-		8, 7, 7, 7, 7, 7, 6, 6, 6, 11, 11, 7, 5, 7, 13, 11,
-		9, 6, 10, 4, 19, 5, 39, 15, 5, 9,
-	})
+// textsEn are the messages without arguments in en, one a line.
+var textsEn = i18n.NewTextLines(`
+NSGook
+NSGook is running in the background. Select a file and press Space to preview.
+Preview File…
+Settings…
+Open Data Folder
+Run at Startup
+Close When Focus Lost
+Restart
+Quit
+Stay on Top
+Prevent Closing (Pin)
+Disable "Close When Focus Lost" to unpin, or close directly.
+Open With…
+Reveal in File Manager
+Reveal / Share
+Reload
+More
+Maximize
+Restore
+Close
+Copy Path
+Path copied to clipboard
+Settings…
+Drop a file or folder here to preview
+This file type is blocked by your extension filter.
+Loading preview…
+Settings
+Search settings
+Search…
+Results
+No matching settings.
+Close
+General
+Appearance
+Viewers
+Extensions
+Plugins
+Behavior
+Startup & Tray
+Window & Material
+Language & Theme
+Text & Code Viewer
+Markdown Viewer
+Image Viewer
+Audio & Video Viewer
+Font Viewer
+Extension Filter
+Allowed & Blocked Lists
+Registered Viewers
+Show tray icon
+Keep an icon in the system notification area.
+Run at login
+Start NSGook automatically when you sign in.
+Close when focus lost
+Automatically close the unpinned preview window when another app takes focus.
+Close on Space release (hold ≥ 750 ms)
+Hold Space to peek at a file and release to close.
+Focus preview window on open
+Activate the preview window instead of keeping focus in the file manager.
+Always on top by default
+Keep new preview windows above other windows.
+Show preview window in taskbar
+Display the preview window in the taskbar and window switcher.
+Show Reload button in title bar
+Add a dedicated reload button next to the Open action.
+Auto-reload on file change
+Refresh the preview automatically when the file changes on disk.
+Translucent backdrop
+Use system Acrylic/Mica translucency behind the preview window when supported.
+Backdrop style
+Choose the window backdrop material on Windows 11/10.
+Auto
+Solid (None)
+Mica
+Acrylic
+Mica Alt (Tabbed)
+Theme
+Follow the system appearance or force light or dark mode.
+Follow system
+Light
+Dark
+Language
+Display language for menus, settings, and viewer controls.
+Follow system
+English
+简体中文
+Show line numbers
+Display line numbers in the text and code viewer (Alt+L).
+Word wrap
+Wrap long lines to fit the window width (Alt+Z).
+Editor font size
+Font size in points for plain text and code previews.
+Show table of contents
+Display the heading outline sidebar when opening Markdown files (Ctrl+Shift+L).
+Checkered transparency grid
+Show a checkerboard behind transparent images.
+Render SVG in web engine
+Use the platform WebView when available for crisp interactive SVG previews.
+Loop playback
+Restart video and audio playback automatically at the end.
+Default volume
+Initial volume percentage for media playback.
+Default font preview mode
+Choose specimen pangrams or glyph grid on open.
+Specimen
+Glyph Grid
+Allowlist mode
+When enabled, only extensions in the allowlist can be previewed. Otherwise the blocklist is used.
+Allowed extensions
+Comma or semicolon separated extensions (e.g. .txt, .md, .png).
+Blocked extensions
+Comma or semicolon separated extensions (e.g. .insv).
+Apply filter lists
+Folder
+Drive
+File
+Counting items…
+Compute SHA-256
+Computing…
+Copy SHA-256
+SHA-256 copied to clipboard
+Type
+Permissions
+View as Text
+View as Binary (Hex)
+View File / Media Info
+Zoom In
+Zoom Out
+Fit
+1:1
+Rotate Left
+Rotate Right
+Flip Horizontal
+Flip Vertical
+Toggle Transparency Grid
+Copy Image
+Image copied to clipboard
+Image Details
+Line Numbers (Alt+L)
+Word Wrap (Alt+Z)
+Find (Ctrl+F)
+Find in file…
+Next Match
+Previous Match
+Diff View
+Pretty Format JSON/XML
+Load Full File
+Table of Contents (Ctrl+Shift+L)
+Source / Rendered
+Outline
+Filter rows…
+First row is header
+Back
+Forward
+Reload
+Open in Browser
+Source / Web
+WebView is unavailable on this target; showing file summary.
+PDF Document
+Pages
+PDF Version
+Title
+Author
+Play
+Pause
+Mute
+Unmute
+Loop
+Speed
+No lyrics
+Tree View
+List View
+Search archive entries…
+Name
+Size
+Packed
+Modified
+Select an entry to preview its text or image contents.
+Entry is too large for inline preview.
+Specimen
+Glyphs
+Type custom preview text…
+Family
+Style
+Version
+Glyphs
+Offset
+Hex offset (e.g. 0x1A0)
+Go
+Data Inspector
+UTF-8 / ASCII
+Summary
+Sections
+Imports
+Exports
+Symbols
+Modules
+Streams
+Tables
+Slides
+Sheets
+Attachments
+Permissions
+Details
+Valid
+Expired
+Not Yet Valid
+Empty sheet
+Wireframe
+Shaded
+Reset View
+Copy
+Copied to clipboard
+Error
+Preview is unavailable for this format.
+Open Externally
+Empty
+Filter…
+`)
 
-// textsZhHans are the messages without arguments in zh-Hans.
-var textsZhHans = i18n.NewTexts("NSGookNSGook 已在后台运行，选中文件后按空格键即可快速预览。预览文件…设置…打开数据目录开机自启失去焦点时关闭重启退出置顶窗口防止关闭（固定）请先关闭“失去焦点时关闭”，或直接关闭窗口。打开方式…在文件管理器中显示显示 / 分享重新加载更多最大化还原关闭复制路径路径已复制到剪贴板设置…拖放文件或文件夹到此处即可预览此文件类型已被扩展名过滤规则拦截。正在加载预览…设置搜索设置搜索…搜索结果没有匹配的设置项。关闭通用外观查看器扩展名过滤插件列表行为启动与托盘窗口与材质语言与主题文本与代码查看器Markdown 查看器图片查看器音视频查看器字体查看器过滤模式白名单与黑名单已注册的查看器显示托盘图标在系统通知区域保留图标。登录时启动登录系统时自动启动 NSGook。失去焦点时关闭当其他应用获得焦点时自动关闭未固定的预览窗口。长按空格松开后关闭（≥ 750 ms）按住空格键偷窥文件，松手即关闭。打开时聚焦预览窗口激活预览窗口，而不是将焦点留在文件管理器中。默认置顶新打开的预览窗口始终保持在其他窗口之上。在任务栏显示预览窗口在任务栏和窗口切换器中显示预览窗口。标题栏显示刷新按钮在“打开”按钮旁显示独立的重新加载按钮。文件修改时自动重载当磁盘上的文件变化时自动刷新预览内容。半透明背景材质支持时在预览窗口背后启用系统的亚克力 / 云母半透明效果。背景材质样式选择 Windows 11/10 下的窗口背景材质。自动纯色（无）Mica（云母）Acrylic（亚克力）Mica Alt（标签页）主题跟随系统外观，或强制浅色 / 深色模式。跟随系统浅色深色语言菜单、设置和查看器控件的显示语言。跟随系统English简体中文显示行号在文本与代码查看器中显示行号（Alt+L）。自动换行长行自动折行以适应窗口宽度（Alt+Z）。编辑器字号纯文本与代码预览的字体大小（点）。显示目录大纲打开 Markdown 文件时显示标题大纲侧栏（Ctrl+Shift+L）。透明棋盘格背景在透明图片背后显示棋盘格背景。使用网页引擎渲染 SVG可用时通过平台 WebView 渲染清晰可交互的 SVG 矢量图。循环播放音视频播放结束时自动从头重播。默认音量媒体播放的初始音量百分比。默认字体预览模式打开字体文件时默认显示示例文本或字形网格。示例排版字形网格白名单模式启用后仅允许白名单内的扩展名预览；否则使用黑名单模式。允许的扩展名以逗号或分号分隔的扩展名（例如 .txt, .md, .png）。拦截的扩展名以逗号或分号分隔的扩展名（例如 .insv）。应用过滤列表文件夹磁盘驱动器文件正在统计项目…计算 SHA-256计算中…复制 SHA-256SHA-256 已复制到剪贴板类型权限以文本方式查看以二进制（十六进制）查看查看文件 / 媒体信息放大缩小适应窗口1:1向左旋转向右旋转水平翻转垂直翻转切换透明网格复制图片图片已复制到剪贴板图片详细信息行号（Alt+L）自动换行（Alt+Z）查找（Ctrl+F）在文件中查找…下一个匹配上一个匹配差异对比视图格式化 JSON/XML加载完整文件目录大纲（Ctrl+Shift+L）源码 / 渲染目录筛选行…首行为表头后退前进刷新在浏览器中打开源码 / 网页当前平台不支持 WebView，以下显示文件摘要。PDF 文档页数PDF 版本标题作者播放暂停静音取消静音循环倍速暂无歌词树形视图列表视图搜索压缩包条目…名称原始大小压缩后修改时间选择条目即可内联预览文本或图片内容。条目体积过大，无法内联预览。示例排版字形网格输入自定义预览文本…字体家族样式版本字形数偏移十六进制偏移（如 0x1A0）跳转数据解析器UTF-8 / ASCII摘要节区导入表导出表符号表模块流数据表幻灯片工作表附件权限详细信息有效已过期尚未生效空工作表线框着色重置视角复制已复制到剪贴板错误暂不支持预览此格式。用外部程序打开空筛选…",
-	[]uint16{
-		6, 76, 15, 9, 18, 12, 21, 6, 6, 12, 24, 66, 15, 27, 15, 12,
-		6, 9, 6, 6, 12, 27, 9, 45, 51, 21, 6, 12, 9, 12, 27, 6,
-		6, 6, 9, 15, 12, 6, 15, 15, 15, 24, 18, 15, 18, 15, 12, 21,
-		21, 18, 36, 15, 37, 21, 69, 43, 48, 27, 66, 12, 60, 30, 54, 27,
-		60, 27, 57, 21, 81, 18, 48, 6, 15, 16, 22, 23, 6, 54, 12, 6,
-		6, 6, 51, 12, 7, 12, 12, 56, 12, 53, 15, 51, 18, 70, 21, 45,
-		28, 71, 12, 45, 12, 39, 24, 63, 12, 12, 15, 81, 18, 67, 18, 57,
-		18, 9, 15, 6, 21, 14, 12, 14, 29, 6, 6, 21, 36, 27, 6, 6,
-		12, 3, 12, 12, 12, 12, 18, 12, 27, 18, 17, 23, 18, 21, 15, 15,
-		18, 18, 18, 30, 15, 6, 12, 15, 6, 6, 6, 21, 15, 59, 10, 6,
-		10, 6, 6, 6, 6, 6, 12, 6, 6, 12, 12, 12, 24, 6, 12, 9,
-		12, 54, 42, 12, 12, 30, 12, 6, 6, 9, 6, 33, 6, 15, 13, 6,
-		6, 9, 9, 9, 6, 3, 9, 9, 9, 6, 6, 12, 6, 9, 12, 12,
-		6, 6, 12, 6, 21, 6, 30, 21, 3, 9,
-	})
+// textsZhHans are the messages without arguments in zh-Hans, one a line.
+var textsZhHans = i18n.NewTextLines(`
+NSGook
+NSGook 已在后台运行，选中文件后按空格键即可快速预览。
+预览文件…
+设置…
+打开数据目录
+开机自启
+失去焦点时关闭
+重启
+退出
+置顶窗口
+防止关闭（固定）
+请先关闭“失去焦点时关闭”，或直接关闭窗口。
+打开方式…
+在文件管理器中显示
+显示 / 分享
+重新加载
+更多
+最大化
+还原
+关闭
+复制路径
+路径已复制到剪贴板
+设置…
+拖放文件或文件夹到此处即可预览
+此文件类型已被扩展名过滤规则拦截。
+正在加载预览…
+设置
+搜索设置
+搜索…
+搜索结果
+没有匹配的设置项。
+关闭
+通用
+外观
+查看器
+扩展名过滤
+插件列表
+行为
+启动与托盘
+窗口与材质
+语言与主题
+文本与代码查看器
+Markdown 查看器
+图片查看器
+音视频查看器
+字体查看器
+过滤模式
+白名单与黑名单
+已注册的查看器
+显示托盘图标
+在系统通知区域保留图标。
+登录时启动
+登录系统时自动启动 NSGook。
+失去焦点时关闭
+当其他应用获得焦点时自动关闭未固定的预览窗口。
+长按空格松开后关闭（≥ 750 ms）
+按住空格键偷窥文件，松手即关闭。
+打开时聚焦预览窗口
+激活预览窗口，而不是将焦点留在文件管理器中。
+默认置顶
+新打开的预览窗口始终保持在其他窗口之上。
+在任务栏显示预览窗口
+在任务栏和窗口切换器中显示预览窗口。
+标题栏显示刷新按钮
+在“打开”按钮旁显示独立的重新加载按钮。
+文件修改时自动重载
+当磁盘上的文件变化时自动刷新预览内容。
+半透明背景材质
+支持时在预览窗口背后启用系统的亚克力 / 云母半透明效果。
+背景材质样式
+选择 Windows 11/10 下的窗口背景材质。
+自动
+纯色（无）
+Mica（云母）
+Acrylic（亚克力）
+Mica Alt（标签页）
+主题
+跟随系统外观，或强制浅色 / 深色模式。
+跟随系统
+浅色
+深色
+语言
+菜单、设置和查看器控件的显示语言。
+跟随系统
+English
+简体中文
+显示行号
+在文本与代码查看器中显示行号（Alt+L）。
+自动换行
+长行自动折行以适应窗口宽度（Alt+Z）。
+编辑器字号
+纯文本与代码预览的字体大小（点）。
+显示目录大纲
+打开 Markdown 文件时显示标题大纲侧栏（Ctrl+Shift+L）。
+透明棋盘格背景
+在透明图片背后显示棋盘格背景。
+使用网页引擎渲染 SVG
+可用时通过平台 WebView 渲染清晰可交互的 SVG 矢量图。
+循环播放
+音视频播放结束时自动从头重播。
+默认音量
+媒体播放的初始音量百分比。
+默认字体预览模式
+打开字体文件时默认显示示例文本或字形网格。
+示例排版
+字形网格
+白名单模式
+启用后仅允许白名单内的扩展名预览；否则使用黑名单模式。
+允许的扩展名
+以逗号或分号分隔的扩展名（例如 .txt, .md, .png）。
+拦截的扩展名
+以逗号或分号分隔的扩展名（例如 .insv）。
+应用过滤列表
+文件夹
+磁盘驱动器
+文件
+正在统计项目…
+计算 SHA-256
+计算中…
+复制 SHA-256
+SHA-256 已复制到剪贴板
+类型
+权限
+以文本方式查看
+以二进制（十六进制）查看
+查看文件 / 媒体信息
+放大
+缩小
+适应窗口
+1:1
+向左旋转
+向右旋转
+水平翻转
+垂直翻转
+切换透明网格
+复制图片
+图片已复制到剪贴板
+图片详细信息
+行号（Alt+L）
+自动换行（Alt+Z）
+查找（Ctrl+F）
+在文件中查找…
+下一个匹配
+上一个匹配
+差异对比视图
+格式化 JSON/XML
+加载完整文件
+目录大纲（Ctrl+Shift+L）
+源码 / 渲染
+目录
+筛选行…
+首行为表头
+后退
+前进
+刷新
+在浏览器中打开
+源码 / 网页
+当前平台不支持 WebView，以下显示文件摘要。
+PDF 文档
+页数
+PDF 版本
+标题
+作者
+播放
+暂停
+静音
+取消静音
+循环
+倍速
+暂无歌词
+树形视图
+列表视图
+搜索压缩包条目…
+名称
+原始大小
+压缩后
+修改时间
+选择条目即可内联预览文本或图片内容。
+条目体积过大，无法内联预览。
+示例排版
+字形网格
+输入自定义预览文本…
+字体家族
+样式
+版本
+字形数
+偏移
+十六进制偏移（如 0x1A0）
+跳转
+数据解析器
+UTF-8 / ASCII
+摘要
+节区
+导入表
+导出表
+符号表
+模块
+流
+数据表
+幻灯片
+工作表
+附件
+权限
+详细信息
+有效
+已过期
+尚未生效
+空工作表
+线框
+着色
+重置视角
+复制
+已复制到剪贴板
+错误
+暂不支持预览此格式。
+用外部程序打开
+空
+筛选…
+`)
 
 // texts returns the messages without arguments in lang, nil for a
 // language the catalog lacks.

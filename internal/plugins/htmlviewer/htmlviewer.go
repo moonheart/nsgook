@@ -164,7 +164,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 		core.View{
 			Style: core.Style{
 				FlexGrow:     1,
-				FlexShrink: core.Shrink(1),
+				FlexShrink:   core.Shrink(1),
 				MinWidth:     core.Pt(0),
 				Padding:      core.Symmetric(4, 10),
 				CornerRadius: ui.RadiusControl,
@@ -186,7 +186,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					},
 					MaxLines:  1,
 					Style:     core.Style{FontSize: 11, FontFamily: ui.Mono},
-					StyleFunc: ui.Colored(colors.Muted),
+					StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
 				},
 			},
 		},
@@ -258,7 +258,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				core.View{
 					Style: core.Style{Padding: core.Symmetric(6, 12), FlexShrink: core.NoShrink},
 					Children: []core.Node{
-						ui.Text(locales.For(cx).WebUnavailable(), 12, ui.Regular, colors.Muted),
+						core.Text{
+							Content:   locales.For(cx).WebUnavailable(),
+							Style:     core.Style{FontSize: 12, FontWeight: ui.Regular},
+							StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+						},
 					},
 				},
 				sourceView,

@@ -171,7 +171,11 @@ func renderReportViewer(
 								Style:      core.Style{Width: core.Pt(28), Height: core.Pt(28), FlexShrink: core.NoShrink},
 							})
 						} else {
-							badgeNodes = append(badgeNodes, ui.IconOf(icon, 16, colors.Accent))
+							badgeNodes = append(badgeNodes, core.Icon{
+								SVGFunc:   icon,
+								Style:     core.Style{Width: core.Pt(16), Height: core.Pt(16)},
+								StyleFunc: func() core.Style { return core.Style{Color: colors.Accent()} },
+							})
 						}
 						if r.BadgeAccent != "" {
 							badgeNodes = append(badgeNodes, ui.Badge{Text: r.BadgeAccent, Variant: ui.BadgeAccent})
@@ -273,13 +277,17 @@ func renderCodeCard(cx *core.Scope, title, body string) core.Node {
 	colors := ui.ColorsOf(cx)
 	var kids []core.Node
 	if title != "" {
-		kids = append(kids, ui.Text(title, 13, ui.Semibold, colors.Text))
+		kids = append(kids, core.Text{
+			Content:   title,
+			Style:     core.Style{FontSize: 13, FontWeight: ui.Semibold},
+			StyleFunc: func() core.Style { return core.Style{Color: colors.Text()} },
+		})
 	}
 	kids = append(kids, core.Text{
 		Content:    body,
 		Selectable: core.SelectableOn,
 		Style:      core.Style{FontSize: 12, FontFamily: ui.Mono, LineHeight: 18},
-		StyleFunc:  ui.Colored(colors.Text),
+		StyleFunc:  func() core.Style { return core.Style{Color: colors.Text()} },
 	})
 	return core.View{
 		Style: core.Style{

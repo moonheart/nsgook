@@ -209,7 +209,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 			JustifyContent: core.JustifyCenter,
 			CornerRadius:   ui.RadiusCard,
 			BorderWidth:    1,
-			FlexShrink: core.NoShrink,
+			FlexShrink:     core.NoShrink,
 		},
 		StyleFunc: func() core.Style {
 			return core.Style{
@@ -233,7 +233,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					}
 				},
 				Else: func(*core.Scope) core.Node {
-					return ui.IconOf(fallbackIcon, 56, colors.Accent)
+					return core.Icon{
+						SVGFunc:   fallbackIcon,
+						Style:     core.Style{Width: core.Pt(56), Height: core.Pt(56)},
+						StyleFunc: func() core.Style { return core.Style{Color: colors.Accent()} },
+					}
 				},
 			},
 		},
@@ -255,7 +259,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						MaxLines:   2,
 						Selectable: core.SelectableOn,
 						Style:      core.Style{FontSize: 17, FontWeight: ui.Semibold, FlexShrink: core.Shrink(1)},
-						StyleFunc:  ui.Colored(colors.Text),
+						StyleFunc:  func() core.Style { return core.Style{Color: colors.Text()} },
 					},
 					ui.Badge{TextFunc: kindLabel, Variant: ui.BadgeAccent},
 				},
@@ -265,7 +269,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 				MaxLines:   2,
 				Selectable: core.SelectableOn,
 				Style:      core.Style{FontSize: 11},
-				StyleFunc:  ui.Colored(colors.Muted),
+				StyleFunc:  func() core.Style { return core.Style{Color: colors.Muted()} },
 			},
 			core.Show{
 				When: func() bool { return sizeText.Get() != "" },
@@ -274,7 +278,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 						ContentFunc: func() string { return locales.For(cx).InfoSize(sizeText.Get()) },
 						Selectable:  core.SelectableOn,
 						Style:       core.Style{FontSize: 12},
-						StyleFunc:   ui.Colored(colors.Text),
+						StyleFunc:   func() core.Style { return core.Style{Color: colors.Text()} },
 					}
 				},
 			},
@@ -294,7 +298,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					return core.Text{
 						ContentFunc: countsText.Get,
 						Style:       core.Style{FontSize: 12},
-						StyleFunc:   ui.Colored(colors.Muted),
+						StyleFunc:   func() core.Style { return core.Style{Color: colors.Muted()} },
 					}
 				},
 			},
@@ -304,7 +308,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					return core.Text{
 						ContentFunc: func() string { return locales.For(cx).InfoLastModified(modText.Get()) },
 						Style:       core.Style{FontSize: 12},
-						StyleFunc:   ui.Colored(colors.Muted),
+						StyleFunc:   func() core.Style { return core.Style{Color: colors.Muted()} },
 					}
 				},
 			},
@@ -314,7 +318,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 					return core.Text{
 						ContentFunc: func() string { return locales.For(cx).InfoPermissions() + ": " + modeText.Get() },
 						Style:       core.Style{FontSize: 11, FontFamily: ui.Mono},
-						StyleFunc:   ui.Colored(colors.Faint),
+						StyleFunc:   func() core.Style { return core.Style{Color: colors.Faint()} },
 					}
 				},
 			},
@@ -344,7 +348,11 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 										Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6},
 										Children: []core.Node{
 											ui.Spinner{Size: 14},
-											ui.Text(locales.For(cx).InfoComputingHash(), 12, ui.Regular, colors.Muted),
+											core.Text{
+												Content:   locales.For(cx).InfoComputingHash(),
+												Style:     core.Style{FontSize: 12, FontWeight: ui.Regular},
+												StyleFunc: func() core.Style { return core.Style{Color: colors.Muted()} },
+											},
 										},
 									}
 								},
@@ -363,7 +371,7 @@ func (Plugin) View(cx *core.Scope, path string, ctx *viewer.Context) core.Node {
 												MaxLines:    1,
 												Selectable:  core.SelectableOn,
 												Style:       core.Style{FontSize: 11, FontFamily: ui.Mono, FlexShrink: core.Shrink(1)},
-												StyleFunc:   ui.Colored(colors.Text),
+												StyleFunc:   func() core.Style { return core.Style{Color: colors.Text()} },
 											},
 											pluginui.IconButton{
 												Icon:     lucide.Copy,
