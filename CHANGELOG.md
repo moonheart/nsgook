@@ -3,6 +3,45 @@
 All notable changes to NSGook are documented here. This file and each
 GitHub release's notes are generated from Conventional Commit messages.
 
+## [0.1.3] - 2026-12-29
+
+### Features
+- **ui**: Open previews on the pointer's display
+- **viewer**: Resolve ambiguous extensions by content
+- **markdown**: Theme diagrams with the app palette, widen mermaid detection
+
+### Fixes
+- **deps**: Pin nsgo to v0.3.4 until the v0.4 paint panic is fixed
+- **ui**: Keep solid windows opaque when their backdrop is solid
+- **ui**: Keep preview windows able to change their backdrop
+- **ui**: Keep a reused preview's place on its display
+- **ui**: Place reused previews on the pointer's display
+- **ui**: Keep icon glyphs mounted on nsgo 0.6
+- **fontviewer**: Register WOFF/WOFF2 containers directly
+- **ui**: Drive the auto-hide titlebar by pointer activity, not hover leaves
+- **ui**: Re-arm the titlebar hide timer when its effect re-runs
+- **ui**: Hide the titlebar promptly when the pointer leaves
+- **ui**: Paint the selected state on pluginui toggle buttons
+- **ui**: Show tooltips on the maximize, open-with and reload buttons
+
+### Refactor
+- **ui**: Drive the titlebar with the playback controls auto-hide
+- **ui**: Drive the titlebar with controls Track after nsgo#4995
+
+### Tests
+- **ui**: Verify the system accent color reaches the chrome
+
+### CI
+- Test every package with nsgo 0.4 patterns
+
+### Maintenance
+- **deps**: Update nsgo to v0.4.0
+- **deps**: Update nsgo to v0.5.0
+- **deps**: Update nsgo to v0.6.0
+- **deps**: Update nsgo to v0.7.0
+- **deps**: Update nsgo to nightly with hover re-pick fix
+- **deps**: Update nsgo to v0.8.0
+
 ## [0.1.2] - 2026-11-27
 
 ### Features
